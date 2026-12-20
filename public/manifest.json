@@ -1,0 +1,18 @@
+{
+  "name": "Vrushali OS",
+  "short_name": "VrushaliOS",
+  "description": "Personal productivity, 21-day Full Stack prep, and 12-week fitness command center",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

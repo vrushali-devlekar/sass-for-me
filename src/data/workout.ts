@@ -1,0 +1,193 @@
+import type { MealItem, WeightEntry, WorkoutDayPlan } from '../types';
+
+export const WARMUP_CHECKLIST: { id: string; label: string; duration: string }[] = [
+  { id: 'wu-1', label: 'Arm circles & shoulder dislocations', duration: '60s' },
+  { id: 'wu-2', label: 'Cat-cow & thoracic rotations', duration: '60s' },
+  { id: 'wu-3', label: 'Hip circles & world’s greatest stretch', duration: '90s' },
+  { id: 'wu-4', label: 'Bodyweight squats (controlled tempo)', duration: '60s' },
+  { id: 'wu-5', label: 'Jumping jacks or high knees (light pulse raise)', duration: '90s' },
+];
+
+export const STRETCH_CHECKLIST: { id: string; label: string; duration: string }[] = [
+  { id: 'st-1', label: 'Doorway chest & anterior shoulder stretch', duration: '60s' },
+  { id: 'st-2', label: 'Child’s pose & lat side stretch', duration: '60s' },
+  { id: 'st-3', label: 'Seated hamstring & calf stretch', duration: '90s' },
+  { id: 'st-4', label: 'Pigeon pose / figure-4 glute stretch', duration: '90s' },
+  { id: 'st-5', label: 'Deep diaphragmatic nasal breathing', duration: '60s' },
+];
+
+export const WORKOUT_SPLIT: WorkoutDayPlan[] = [
+  {
+    dayIndex: 1,
+    shortDay: 'Mon',
+    fullDay: 'Monday',
+    focus: 'Chest, Triceps, Abs',
+    finisherNote: 'Main abs',
+    exercises: [
+      { id: 'mon-1', name: 'Slow-tempo push-up', sets: 3, reps: '10–12 (3s down)', restSeconds: 60, easierOption: 'Incline push-up on desk/wall', targetMuscle: 'Chest' },
+      { id: 'mon-2', name: 'DB squeeze press', sets: 3, reps: '12–15', restSeconds: 60, easierOption: 'Floor press with lighter grip', targetMuscle: 'Chest' },
+      { id: 'mon-3', name: 'DB pullover', sets: 3, reps: '12', restSeconds: 60, easierOption: 'Bent-arm floor pullover', targetMuscle: 'Chest / Lats' },
+      { id: 'mon-4', name: 'Triceps kickback', sets: 3, reps: '12 / side', restSeconds: 45, easierOption: 'Two-hand overhead DB extension', targetMuscle: 'Triceps' },
+      { id: 'mon-5', name: 'DB skull crusher', sets: 3, reps: '12', restSeconds: 60, easierOption: 'Single-DB seated overhead extension', targetMuscle: 'Triceps' },
+      { id: 'mon-6', name: 'Reverse crunch', sets: 3, reps: '15', restSeconds: 45, easierOption: 'Bent-knee heel taps', targetMuscle: 'Lower Abs' },
+      { id: 'mon-7', name: 'Russian twist', sets: 3, reps: '20 total', restSeconds: 45, easierOption: 'Feet-planted bodyweight twist', targetMuscle: 'Obliques' },
+      { id: 'mon-8', name: 'Shoulder-tap plank', sets: 3, reps: '16 taps', restSeconds: 45, easierOption: 'Knee-supported shoulder-tap plank', targetMuscle: 'Core' },
+    ],
+  },
+  {
+    dayIndex: 2,
+    shortDay: 'Tue',
+    fullDay: 'Tuesday',
+    focus: 'Glutes, Quads',
+    finisherNote: 'Short finisher',
+    exercises: [
+      { id: 'tue-1', name: 'Rear-foot split squat', sets: 3, reps: '10 / leg', restSeconds: 60, easierOption: 'Static split squat on floor', targetMuscle: 'Quads / Glutes' },
+      { id: 'tue-2', name: 'Goblet squat (2s pause)', sets: 3, reps: '12', restSeconds: 60, easierOption: 'Bodyweight box squat (2s pause)', targetMuscle: 'Quads' },
+      { id: 'tue-3', name: 'Curtsy lunge', sets: 3, reps: '10 / leg', restSeconds: 45, easierOption: 'Reverse lunge with wall balance', targetMuscle: 'Glutes' },
+      { id: 'tue-4', name: 'DB frog pump', sets: 3, reps: '18', restSeconds: 45, easierOption: 'Bodyweight glute bridge', targetMuscle: 'Glutes' },
+      { id: 'tue-5', name: 'Wall sit', sets: 3, reps: '40s hold', restSeconds: 45, easierOption: '25s higher-angle wall sit', targetMuscle: 'Quads' },
+      { id: 'tue-6', name: 'Flutter kicks', sets: 3, reps: '30s', restSeconds: 45, easierOption: 'Alternating single-leg raises', targetMuscle: 'Core Finisher' },
+    ],
+  },
+  {
+    dayIndex: 3,
+    shortDay: 'Wed',
+    fullDay: 'Wednesday',
+    focus: 'Back, Biceps, Shoulders',
+    finisherNote: 'Short finisher',
+    exercises: [
+      { id: 'wed-1', name: 'Bent-over DB row', sets: 4, reps: '12 / arm', restSeconds: 60, easierOption: 'Bench/chair-supported 1-arm row', targetMuscle: 'Back' },
+      { id: 'wed-2', name: 'Reverse snow angel', sets: 3, reps: '12', restSeconds: 45, easierOption: 'Prone Y-T-W raises (short hold)', targetMuscle: 'Upper Back' },
+      { id: 'wed-3', name: 'Arnold press', sets: 3, reps: '10 / arm', restSeconds: 60, easierOption: 'Seated single-arm DB shoulder press', targetMuscle: 'Shoulders' },
+      { id: 'wed-4', name: 'Concentration curl', sets: 3, reps: '12 / arm', restSeconds: 45, easierOption: 'Assisted top-half curl', targetMuscle: 'Biceps' },
+      { id: 'wed-5', name: 'Cross-body hammer curl', sets: 3, reps: '12 / arm', restSeconds: 45, easierOption: 'Alternating hammer curl', targetMuscle: 'Brachialis' },
+      { id: 'wed-6', name: 'Front-to-lateral raise', sets: 3, reps: '10 / arm', restSeconds: 45, easierOption: 'Bent-arm lateral raise', targetMuscle: 'Delts' },
+      { id: 'wed-7', name: 'Bird dog', sets: 3, reps: '10 / side', restSeconds: 30, easierOption: 'Arm-only or leg-only extensions', targetMuscle: 'Core Finisher' },
+    ],
+  },
+  {
+    dayIndex: 4,
+    shortDay: 'Thu',
+    fullDay: 'Thursday',
+    focus: 'Glutes, Hamstrings, Calves',
+    finisherNote: 'Short finisher',
+    exercises: [
+      { id: 'thu-1', name: 'Staggered-stance DB RDL', sets: 3, reps: '12 / leg', restSeconds: 60, easierOption: 'Two-leg bodyweight hip hinge', targetMuscle: 'Hamstrings' },
+      { id: 'thu-2', name: 'DB hip thrust', sets: 3, reps: '15', restSeconds: 60, easierOption: 'Bodyweight floor glute bridge', targetMuscle: 'Glutes' },
+      { id: 'thu-3', name: 'Hamstring walkout', sets: 3, reps: '8 walkouts', restSeconds: 45, easierOption: 'Short-stride bridge holds', targetMuscle: 'Hamstrings' },
+      { id: 'thu-4', name: 'Cossack squat', sets: 3, reps: '8 / side', restSeconds: 60, easierOption: 'Side lunge with shallower depth', targetMuscle: 'Adductors / Glutes' },
+      { id: 'thu-5', name: 'Side-lying leg lift', sets: 3, reps: '15 / side', restSeconds: 30, easierOption: 'Bent-knee clamshell', targetMuscle: 'Glute Medius' },
+      { id: 'thu-6', name: 'Single-leg calf raise', sets: 3, reps: '15 / leg', restSeconds: 30, easierOption: 'Two-leg calf raise with 2s pause', targetMuscle: 'Calves' },
+      { id: 'thu-7', name: 'Heel taps', sets: 3, reps: '20 total', restSeconds: 30, easierOption: 'Slow alternating marches', targetMuscle: 'Core Finisher' },
+    ],
+  },
+  {
+    dayIndex: 5,
+    shortDay: 'Fri',
+    fullDay: 'Friday',
+    focus: 'Chest, Shoulders, Triceps, Abs',
+    finisherNote: 'Main abs',
+    exercises: [
+      { id: 'fri-1', name: 'Decline push-up', sets: 3, reps: '10', restSeconds: 60, easierOption: 'Flat standard or knee push-up', targetMuscle: 'Upper Chest' },
+      { id: 'fri-2', name: 'Pike push-up', sets: 3, reps: '8–10', restSeconds: 60, easierOption: 'Elevated-hands pike hold + partial reps', targetMuscle: 'Shoulders' },
+      { id: 'fri-3', name: 'Single-arm DB floor press', sets: 3, reps: '12 / arm', restSeconds: 60, easierOption: 'Two-hand neutral floor press', targetMuscle: 'Chest / Triceps' },
+      { id: 'fri-4', name: 'Close-grip push-up', sets: 3, reps: '10', restSeconds: 60, easierOption: 'Incline close-grip push-up', targetMuscle: 'Triceps' },
+      { id: 'fri-5', name: 'DB upright row', sets: 3, reps: '12 / arm', restSeconds: 45, easierOption: 'Band/light high pull', targetMuscle: 'Side Delts / Traps' },
+      { id: 'fri-6', name: 'V-up', sets: 3, reps: '12', restSeconds: 45, easierOption: 'Tuck-up (knees bent)', targetMuscle: 'Abs' },
+      { id: 'fri-7', name: 'Toe-touch crunch', sets: 3, reps: '15', restSeconds: 45, easierOption: 'Bent-leg reach crunch', targetMuscle: 'Upper Abs' },
+      { id: 'fri-8', name: 'Hollow hold', sets: 3, reps: '30s', restSeconds: 45, easierOption: 'Tucked hollow hold (knees in)', targetMuscle: 'Deep Core' },
+    ],
+  },
+  {
+    dayIndex: 6,
+    shortDay: 'Sat',
+    fullDay: 'Saturday',
+    focus: 'Legs, Glutes, Biceps, Core',
+    finisherNote: 'Main core',
+    exercises: [
+      { id: 'sat-1', name: 'Lateral lunge', sets: 3, reps: '10 / side', restSeconds: 60, easierOption: 'Assisted lateral squat', targetMuscle: 'Quads / Glutes' },
+      { id: 'sat-2', name: 'DB step-up', sets: 3, reps: '10 / leg', restSeconds: 60, easierOption: 'Bodyweight step-up on lower step', targetMuscle: 'Legs / Glutes' },
+      { id: 'sat-3', name: 'Sumo squat pulse', sets: 3, reps: '15 pulses', restSeconds: 45, easierOption: 'Standard sumo squat (no pulse)', targetMuscle: 'Inner Thighs / Glutes' },
+      { id: 'sat-4', name: 'Slow DB curl', sets: 3, reps: '12 / arm (3s down)', restSeconds: 45, easierOption: 'Alternating curl with normal tempo', targetMuscle: 'Biceps' },
+      { id: 'sat-5', name: 'Side plank hip dip', sets: 3, reps: '12 / side', restSeconds: 45, easierOption: 'Knee-supported side plank hold', targetMuscle: 'Obliques' },
+      { id: 'sat-6', name: 'Slow mountain climber', sets: 3, reps: '16 total', restSeconds: 45, easierOption: 'Incline slow mountain climber', targetMuscle: 'Core' },
+      { id: 'sat-7', name: 'Dead bug', sets: 3, reps: '12 / side', restSeconds: 45, easierOption: 'Heel-slide dead bug', targetMuscle: 'Deep Core' },
+      { id: 'sat-8', name: 'Leg raise', sets: 3, reps: '12', restSeconds: 45, easierOption: 'Bent-knee leg raise', targetMuscle: 'Lower Abs' },
+    ],
+  },
+  {
+    dayIndex: 0,
+    shortDay: 'Sun',
+    fullDay: 'Sunday',
+    focus: 'Active Recovery & Mobility',
+    finisherNote: 'Rest day',
+    isRestDay: true,
+    exercises: [
+      { id: 'sun-1', name: '20–30 min easy walk', sets: 1, reps: '20–30 min', restSeconds: 0, easierOption: '15 min indoor light walk', targetMuscle: 'Cardio / Recovery' },
+      { id: 'sun-2', name: 'Full-body gentle stretching', sets: 1, reps: '10–15 min', restSeconds: 0, easierOption: 'Seated neck, shoulder & hip mobility', targetMuscle: 'Mobility' },
+    ],
+  },
+];
+
+export const NUTRITION_MEALS: MealItem[] = [
+  {
+    id: 'meal-1',
+    time: '09:00',
+    label: 'Day Starts & Morning Fuel',
+    calories: 500,
+    protein: 22,
+    suggestion: 'Hydrate + Oats / 3 eggs or paneer bhurji + banana + peanut butter',
+  },
+  {
+    id: 'meal-2',
+    time: '10:30',
+    label: 'Workout Session (flex to 12:00)',
+    calories: 0,
+    protein: 0,
+    suggestion: '12-week home strength & abs session + hydration',
+  },
+  {
+    id: 'meal-3',
+    time: '12:00',
+    label: 'Shower & Post-Workout Shake/Meal',
+    calories: 350,
+    protein: 14,
+    suggestion: 'Milk/soy milk + banana + peanuts or boiled eggs/sprouts',
+  },
+  {
+    id: 'meal-4',
+    time: '13:00',
+    label: 'Lunch',
+    calories: 600,
+    protein: 22,
+    suggestion: '2–3 rotis or rice + dal/rajma/chicken + curd + salad',
+  },
+  {
+    id: 'meal-5',
+    time: '17:00',
+    label: 'Evening Snack & Water Check-in',
+    calories: 300,
+    protein: 12,
+    suggestion: 'Roasted chana / almonds + Greek yogurt or buttermilk',
+  },
+  {
+    id: 'meal-6',
+    time: '21:00',
+    label: 'Dinner',
+    calories: 500,
+    protein: 26,
+    suggestion: 'Paneer/soya/chicken/tofu + veggies + 2 rotis',
+  },
+  {
+    id: 'meal-7',
+    time: '01:00',
+    label: 'Sleep Target',
+    calories: 0,
+    protein: 0,
+    suggestion: '8 hrs recovery sleep (01:00 AM – 09:00 AM)',
+  },
+];
+
+export const INITIAL_WEIGHT_LOG: WeightEntry[] = [
+  { id: 'w-init', date: '2026-12-20', weightKg: 44.0, note: 'Week 1 baseline (target +0.25–0.35 kg/wk)' },
+];
