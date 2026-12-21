@@ -198,8 +198,8 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
           onClick={() => onToggleDailyComplete(todayKey)}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             doneToday
-              ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-              : 'border border-[#232329] bg-[#131316] text-[#F5F5F7] hover:border-[#F5C563]/50'
+              ? 'bg-[#F4F4F5] text-[#0B0B0C]'
+              : 'border border-[#242429] bg-[#141417] text-[#F5F5F7] hover:border-[#3B82F6]'
           }`}
         >
           <CheckCircle2 className="h-4 w-4" />
@@ -222,8 +222,8 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
               onClick={() => setSelectedTag(tag)}
               className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                 selectedTag === tag
-                  ? 'border-[#F5C563]/50 bg-[#F5C563]/15 text-[#FAF3D3]'
-                  : 'border-[#232329] bg-[#0B0B0C] text-[#A1A1AA] hover:text-[#F5F5F7]'
+                  ? 'border-[#3B82F6] bg-[#2B2B36] text-[#F4F4F5]'
+                  : 'border-[#242429] bg-[#0B0B0D] text-[#A1A1AA] hover:text-[#F5F5F7]'
               }`}
             >
               {tag}
@@ -236,7 +236,7 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
           value={selfNote}
           onChange={(e) => setSelfNote(e.target.value)}
           placeholder="Optional self-review note (e.g. Pacing was solid, reduce 'um' fillers)"
-          className="mb-4 w-full rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+          className="mb-4 w-full rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
         />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -255,11 +255,11 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
             onClick={() => fileInputRef.current?.click()}
             className={`md:col-span-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center transition-colors ${
               isDragging
-                ? 'border-[#F5C563] bg-[#F5C563]/10'
-                : 'border-[#2E2E36] bg-[#0B0B0C] hover:border-[#F5C563]/50'
+                ? 'border-[#3B82F6] bg-[#1E293B]'
+                : 'border-[#2E2E36] bg-[#0B0B0D] hover:border-[#3B82F6]'
             }`}
           >
-            <Upload className="h-6 w-6 text-[#F5C563]" />
+            <Upload className="h-6 w-6 text-[#60A5FA]" />
             <p className="mt-2 text-xs font-medium text-[#F5F5F7]">
               Drop audio, video, or transcript files here, or click to browse
             </p>
@@ -277,12 +277,12 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
           </div>
 
           {/* In-Browser Mic Recorder */}
-          <div className="flex flex-col items-center justify-center rounded-xl border border-[#232329] bg-[#0B0B0C] p-6 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-[#242429] bg-[#0B0B0D] p-6 text-center">
             <div
               className={`flex h-12 w-12 items-center justify-center rounded-full border ${
                 recording
-                  ? 'border-red-500 bg-red-500/15 text-red-400 animate-pulse'
-                  : 'border-[#232329] bg-[#131316] text-[#F5C563]'
+                  ? 'border-red-500 bg-[#2A1416] text-red-400 animate-pulse'
+                  : 'border-[#242429] bg-[#141417] text-[#60A5FA]'
               }`}
             >
               <Mic className="h-5 w-5" />
@@ -297,7 +297,7 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
               className={`mt-3 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 recording
                   ? 'bg-red-500 text-white hover:bg-red-600'
-                  : 'bg-[#FAF3D3] text-[#0B0B0C] hover:bg-[#FAF3D3]'
+                  : 'bg-[#F4F4F5] text-[#0B0B0C] hover:bg-[#2563EB]'
               }`}
             >
               {recording ? (
@@ -332,8 +332,8 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
                   onClick={() => setFilterTag(tag)}
                   className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
                     filterTag === tag
-                      ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-                      : 'border border-[#232329] bg-[#0B0B0C] text-[#8E8E98] hover:text-[#F5F5F7]'
+                      ? 'bg-[#F4F4F5] text-[#0B0B0C]'
+                      : 'border border-[#242429] bg-[#0B0B0D] text-[#8E8E98] hover:text-[#F5F5F7]'
                   }`}
                 >
                   {tag}
@@ -344,7 +344,7 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
         />
 
         {state.talkingUploads.filter((u) => filterTag === 'All' || u.tag === filterTag).length === 0 ? (
-          <div className="rounded-lg border border-[#232329] bg-[#0B0B0C] p-8 text-center space-y-3">
+          <div className="rounded-lg border border-[#242429] bg-[#0B0B0D] p-8 text-center space-y-3">
             <p className="text-xs text-[#8E8E98]">
               {state.talkingUploads.length === 0
                 ? 'No practice clips yet. Record a 60-second Self Intro or upload a video walkthrough.'
@@ -353,7 +353,7 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
             <button
               type="button"
               onClick={recording ? stopRecording : startRecording}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5C563] px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#3B82F6] px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
             >
               <Mic className="h-3.5 w-3.5" />
               Start 60s Mic Recording
@@ -368,16 +368,16 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="rounded-lg border border-[#232329] bg-[#0B0B0C] p-4 space-y-3"
+                  className="rounded-lg border border-[#242429] bg-[#0B0B0D] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       {item.kind === 'audio' ? (
-                        <Volume2 className="h-4 w-4 text-[#F5C563]" />
+                        <Volume2 className="h-4 w-4 text-[#60A5FA]" />
                       ) : item.kind === 'video' ? (
-                        <Video className="h-4 w-4 text-[#F5C563]" />
+                        <Video className="h-4 w-4 text-[#60A5FA]" />
                       ) : (
-                        <FileText className="h-4 w-4 text-[#F5C563]" />
+                        <FileText className="h-4 w-4 text-[#60A5FA]" />
                       )}
                       <div>
                         <div className="text-xs font-semibold text-[#F5F5F7]">{item.fileName}</div>
@@ -410,11 +410,11 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
                     <video
                       controls
                       src={url}
-                      className="max-h-64 w-full rounded-lg border border-[#232329] bg-black"
+                      className="max-h-64 w-full rounded-lg border border-[#242429] bg-black"
                     />
                   )}
                   {item.kind === 'document' && (
-                    <div className="rounded border border-[#232329] bg-[#131316] p-3">
+                    <div className="rounded border border-[#242429] bg-[#141417] p-3">
                       {textPreviews[item.id] ? (
                         <pre className="whitespace-pre-wrap font-mono text-[11px] text-[#A1A1AA]">
                           {textPreviews[item.id]}
@@ -424,7 +424,7 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono text-xs text-[#FAF3D3] underline"
+                          className="font-mono text-xs text-[#F4F4F5] underline"
                         >
                           Open {item.fileName}
                         </a>
@@ -438,7 +438,7 @@ export const TalkingSkillsView: React.FC<TalkingSkillsViewProps> = ({
                     value={item.selfReviewNote}
                     onChange={(e) => onUpdateReviewNote(item.id, e.target.value)}
                     placeholder="Add self-review note..."
-                    className="w-full rounded border border-[#232329] bg-[#131316] px-2.5 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/40 focus:outline-none"
+                    className="w-full rounded border border-[#242429] bg-[#141417] px-2.5 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                   />
                 </div>
               );

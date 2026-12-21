@@ -17,7 +17,7 @@ import {
   WORKOUT_SPLIT,
 } from '../../data/workout';
 import type { DevPulseState, NutritionDailyLog, WorkoutDailyLog } from '../../types';
-import { getTodayKey } from '../../utils/date';
+import { getCurrentWeekDays, getTodayKey } from '../../utils/date';
 import { Badge, Card, ProgressBar, SectionHeader } from '../ui/Primitives';
 
 interface WorkoutViewProps {
@@ -137,7 +137,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
               value={state.workoutWeek}
               onChange={(e) => onSetWorkoutWeek(Number(e.target.value))}
               aria-label="Select training week"
-              className="rounded-lg border border-[#232329] bg-[#131316] px-3 py-1.5 font-mono text-xs text-[#FAF3D3] focus:border-[#F5C563]/50 focus:outline-none"
+              className="rounded-lg border border-[#242429] bg-[#141417] px-3 py-1.5 font-mono text-xs text-[#F4F4F5] focus:border-[#3B82F6] focus:outline-none"
             >
               {Array.from({ length: 12 }, (_, i) => i + 1).map((wk) => (
                 <option key={wk} value={wk}>
@@ -146,12 +146,12 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
               ))}
             </select>
 
-            <div className="inline-flex rounded-lg border border-[#232329] bg-[#131316] p-1">
+            <div className="inline-flex rounded-lg border border-[#242429] bg-[#141417] p-1">
               <button
                 onClick={() => setInternalSubTab('training')}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   subTab === 'training'
-                    ? 'bg-[#FAF3D3] text-[#0B0B0C]'
+                    ? 'bg-[#F4F4F5] text-[#0B0B0C]'
                     : 'text-[#A1A1AA] hover:text-[#F5F5F7]'
                 }`}
               >
@@ -161,8 +161,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                 onClick={() => setInternalSubTab('nutrition')}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   subTab === 'nutrition'
-                    ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-                    : 'text-[#A1A1AA] hover:text-[#F5F5F7]'
+                    ? 'bg-[#F4F4F5] text-[#0B0B0D]'
+                    : 'bg-[#141417] text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F4F4F5]'
                 }`}
               >
                 Nutrition & Weight
@@ -174,6 +174,47 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
 
       {subTab === 'training' ? (
         <div className="space-y-5">
+          {/* Weekly Training Streak (Mon-Sun Vertical Dotted Column Bars) */}
+          <Card className="p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F4F5]">
+                  Weekly Training Streak (Mon–Sun)
+                </div>
+                <p className="mt-0.5 text-xs text-[#A1A1AA]">
+                  Vertical dotted column bars per day based on logged exercises
+                </p>
+              </div>
+              <div className="grid grid-cols-7 gap-2 sm:w-80">
+                {getCurrentWeekDays().map((wd, idx) => {
+                  const dIdx = idx === 6 ? 0 : idx + 1;
+                  const plan = WORKOUT_SPLIT.find((w) => w.dayIndex === dIdx)!;
+                  const log = state.workoutLogs[wd.dateKey];
+                  const done = log?.exercisesDone.length ?? 0;
+                  const total = Math.max(1, plan.exercises.length);
+                  const dots = done > 0 ? Math.max(1, Math.min(5, Math.ceil((done / total) * 5))) : 0;
+                  return (
+                    <div key={wd.dateKey} className="flex flex-col items-center gap-1" title={`${wd.label}: ${done}/${plan.exercises.length} exercises`}>
+                      <div className="flex w-full flex-col-reverse items-center gap-1 rounded border border-[#242429] bg-[#0B0B0D] p-1">
+                        {Array.from({ length: 5 }).map((_, dotIdx) => (
+                          <span
+                            key={dotIdx}
+                            className={`h-1.5 w-full rounded-sm ${
+                              dotIdx < dots ? 'bg-[#3B82F6]' : 'bg-[#1E1E24]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className={`font-mono text-[10px] ${wd.isToday ? 'text-[#60A5FA] font-semibold' : 'text-[#71717A]'}`}>
+                        {wd.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
+
           {/* Mon-Sun Split Selector */}
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {[1, 2, 3, 4, 5, 6, 0].map((dIdx) => {
@@ -186,16 +227,16 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                   onClick={() => setSelectedDayIndex(dIdx)}
                   className={`rounded-lg border px-2 py-2.5 text-center transition-colors ${
                     active
-                      ? 'border-[#F5C563] bg-[#F5C563]/10 text-[#FAF3D3]'
-                      : 'border-[#232329] bg-[#131316] text-[#A1A1AA] hover:border-[#2E2E36]'
+                      ? 'border-[#3B82F6] bg-[#2B2B36] text-[#F4F4F5]'
+                      : 'border-[#2A2A32] bg-[#1E1E24] text-[#A1A1AA] hover:bg-[#27272F] hover:text-[#F4F4F5]'
                   }`}
                 >
                   <div className="font-mono text-xs font-semibold">{plan.shortDay}</div>
-                  <div className="mt-0.5 hidden truncate text-[10px] text-[#8E8E98] sm:block">
+                  <div className="mt-0.5 hidden truncate text-[10px] text-[#A1A1AA] sm:block">
                     {plan.isRestDay ? 'Rest' : plan.focus.split(',')[0]}
                   </div>
                   {isToday && (
-                    <div className="mx-auto mt-1 h-1 w-1 rounded-full bg-[#F5C563]" />
+                    <div className="mx-auto mt-1 h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
                   )}
                 </button>
               );
@@ -219,7 +260,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                   </p>
                 </div>
                 <div className="font-mono text-right">
-                  <div className="text-lg font-bold text-[#FAF3D3]">{workoutPct}%</div>
+                  <div className="text-lg font-bold text-[#F4F4F5]">{workoutPct}%</div>
                   <div className="text-[11px] text-[#8E8E98]">
                     {exercisesDone}/{exercisesTotal} done
                   </div>
@@ -232,12 +273,12 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
             <Card className="lg:col-span-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#8E8E98]">
-                  <Timer className="h-4 w-4 text-[#F5C563]" />
+                  <Timer className="h-4 w-4 text-[#60A5FA]" />
                   <span>REST INTERVAL TIMER</span>
                 </div>
                 <span
                   className={`font-mono text-2xl font-bold ${
-                    timerSeconds === 0 ? 'text-[#FAF3D3]' : 'text-[#F5F5F7]'
+                    timerSeconds === 0 ? 'text-[#F4F4F5]' : 'text-[#F5F5F7]'
                   }`}
                 >
                   {String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:
@@ -252,7 +293,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                       key={sec}
                       type="button"
                       onClick={() => startRestTimer(sec)}
-                      className="rounded border border-[#232329] bg-[#0B0B0C] px-2 py-1 font-mono text-[11px] text-[#A1A1AA] hover:border-[#F5C563]/40 hover:text-[#F5F5F7]"
+                      className="rounded border border-[#242429] bg-[#0B0B0D] px-2 py-1 font-mono text-[11px] text-[#A1A1AA] hover:border-[#3B82F6] hover:text-[#F5F5F7]"
                     >
                       {sec}s
                     </button>
@@ -262,7 +303,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setTimerRunning((r) => !r)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#F5C563] px-3 py-1.5 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#3B82F6] px-3 py-1.5 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
                   >
                     {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                     {timerRunning ? 'Pause' : 'Start'}
@@ -273,7 +314,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                       setTimerRunning(false);
                       setTimerSeconds(60);
                     }}
-                    className="rounded-lg border border-[#232329] bg-[#0B0B0C] p-1.5 text-[#8E8E98] hover:text-[#F5F5F7]"
+                    className="rounded-lg border border-[#242429] bg-[#0B0B0D] p-1.5 text-[#8E8E98] hover:text-[#F5F5F7]"
                     aria-label="Reset timer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
@@ -302,8 +343,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     key={item.id}
                     className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
                       done
-                        ? 'border-[#F5C563]/30 bg-[#F5C563]/5 text-[#8E8E98] line-through'
-                        : 'border-[#232329] bg-[#0B0B0C] text-[#F5F5F7]'
+                        ? 'border-[#3B82F6] bg-[#1E293B] text-[#8E8E98] line-through'
+                        : 'border-[#242429] bg-[#0B0B0D] text-[#F5F5F7]'
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -316,7 +357,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                             warmupDone: toggleArr(prev.warmupDone, item.id),
                           }))
                         }
-                        className="h-3.5 w-3.5 accent-[#F5C563]"
+                        className="h-3.5 w-3.5 accent-[#3B82F6]"
                       />
                       {item.label}
                     </span>
@@ -337,7 +378,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowCompletedExercises((v) => !v)}
-                    className="font-mono text-[11px] text-[#F5C563] hover:underline"
+                    className="font-mono text-[11px] text-[#60A5FA] hover:underline"
                   >
                     {showCompletedExercises
                       ? `Hide ${exercisesDone} completed`
@@ -357,8 +398,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     key={ex.id}
                     className={`flex flex-col gap-3 rounded-lg border p-3.5 sm:flex-row sm:items-center sm:justify-between ${
                       done
-                        ? 'border-[#F5C563]/30 bg-[#F5C563]/5'
-                        : 'border-[#232329] bg-[#0B0B0C]'
+                        ? 'border-[#3B82F6] bg-[#1E293B]'
+                        : 'border-[#242429] bg-[#0B0B0D]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -372,8 +413,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                         }
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
                           done
-                            ? 'border-[#F5C563] bg-[#FAF3D3] text-[#0B0B0C]'
-                            : 'border-[#3F3F46] hover:border-[#F5C563]'
+                            ? 'border-[#3B82F6] bg-[#F4F4F5] text-[#0B0B0C]'
+                            : 'border-[#3F3F46] hover:border-[#3B82F6]'
                         }`}
                         aria-label={`Mark ${ex.name} done`}
                       >
@@ -395,7 +436,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                           <Badge variant="zinc">{ex.targetMuscle}</Badge>
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-3 font-mono text-xs text-[#A1A1AA]">
-                          <span className="text-[#FAF3D3]">
+                          <span className="text-[#F4F4F5]">
                             {ex.sets} × {ex.reps}
                           </span>
                           {ex.restSeconds > 0 && (
@@ -419,8 +460,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                         }
                         className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                           useEasier
-                            ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                            : 'border-[#232329] bg-[#1A1A1F] text-[#8E8E98] hover:text-[#F5F5F7]'
+                            ? 'border-[#92400E] bg-[#271C11] text-amber-300'
+                            : 'border-[#242429] bg-[#1E1E24] text-[#8E8E98] hover:text-[#F5F5F7]'
                         }`}
                       >
                         {useEasier ? 'Standard' : 'Easier Option'}
@@ -430,7 +471,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                         <button
                           type="button"
                           onClick={() => startRestTimer(ex.restSeconds)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#232329] bg-[#1A1A1F] px-2.5 py-1 font-mono text-[11px] text-[#FAF3D3] hover:border-[#F5C563]/40"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#242429] bg-[#1E1E24] px-2.5 py-1 font-mono text-[11px] text-[#F4F4F5] hover:border-[#3B82F6]"
                         >
                           <Timer className="h-3 w-3" />
                           {ex.restSeconds}s
@@ -462,8 +503,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     key={item.id}
                     className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
                       done
-                        ? 'border-[#F5C563]/30 bg-[#F5C563]/5 text-[#8E8E98] line-through'
-                        : 'border-[#232329] bg-[#0B0B0C] text-[#F5F5F7]'
+                        ? 'border-[#3B82F6] bg-[#1E293B] text-[#8E8E98] line-through'
+                        : 'border-[#242429] bg-[#0B0B0D] text-[#F5F5F7]'
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -476,7 +517,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                             stretchDone: toggleArr(prev.stretchDone, item.id),
                           }))
                         }
-                        className="h-3.5 w-3.5 accent-[#F5C563]"
+                        className="h-3.5 w-3.5 accent-[#3B82F6]"
                       />
                       {item.label}
                     </span>
@@ -503,9 +544,9 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
               }
             />
 
-            <div className="mb-4 flex items-center justify-between rounded-lg border border-[#232329] bg-[#0B0B0C] p-3">
+            <div className="mb-4 flex items-center justify-between rounded-lg border border-[#242429] bg-[#0B0B0D] p-3">
               <div className="flex items-center gap-2.5">
-                <Utensils className="h-4 w-4 text-[#F5C563]" />
+                <Utensils className="h-4 w-4 text-[#60A5FA]" />
                 <div>
                   <div className="text-xs font-medium text-[#F5F5F7]">
                     Optional Creatine Monohydrate (3–5g)
@@ -525,8 +566,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                 }
                 className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
                   nutritionLog.creatineTaken
-                    ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-                    : 'border border-[#232329] bg-[#1A1A1F] text-[#A1A1AA]'
+                    ? 'bg-[#F4F4F5] text-[#0B0B0C]'
+                    : 'border border-[#242429] bg-[#1E1E24] text-[#A1A1AA]'
                 }`}
               >
                 {nutritionLog.creatineTaken ? 'TAKEN (5g)' : 'MARK TAKEN'}
@@ -541,8 +582,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     key={meal.id}
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-3 transition-colors ${
                       done
-                        ? 'border-[#F5C563]/30 bg-[#F5C563]/5'
-                        : 'border-[#232329] bg-[#0B0B0C] hover:border-[#2E2E36]'
+                        ? 'border-[#3B82F6] bg-[#1E293B]'
+                        : 'border-[#242429] bg-[#0B0B0D] hover:border-[#2E2E36]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -555,11 +596,11 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                             mealsDone: toggleArr(prev.mealsDone, meal.id),
                           }))
                         }
-                        className="mt-1 h-3.5 w-3.5 accent-[#F5C563]"
+                        className="mt-1 h-3.5 w-3.5 accent-[#3B82F6]"
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-[#F5C563]">
+                          <span className="font-mono text-xs font-semibold text-[#60A5FA]">
                             {meal.time}
                           </span>
                           <span
@@ -576,7 +617,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     {meal.calories > 0 && (
                       <div className="shrink-0 text-right font-mono text-[11px]">
                         <div className="text-[#F5F5F7]">{meal.calories} kcal</div>
-                        <div className="text-[#FAF3D3]">{meal.protein}g P</div>
+                        <div className="text-[#F4F4F5]">{meal.protein}g P</div>
                       </div>
                     )}
                   </label>
@@ -609,7 +650,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     value={weightInput}
                     onChange={(e) => setWeightInput(e.target.value)}
                     placeholder="44.3"
-                    className="w-28 rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                    className="w-28 rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                     required
                   />
                   <input
@@ -617,11 +658,11 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                     value={weightNote}
                     onChange={(e) => setWeightNote(e.target.value)}
                     placeholder="Weekly morning check-in"
-                    className="flex-1 rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                    className="flex-1 rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#F5C563] px-3 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#3B82F6] px-3 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Log
@@ -633,7 +674,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
                 {[...state.weightLog].reverse().map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2.5"
+                    className="flex items-center justify-between rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 py-2.5"
                   >
                     <div>
                       <div className="font-mono text-xs text-[#F5F5F7]">
@@ -649,8 +690,8 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({
               </div>
             </div>
 
-            <div className="mt-4 rounded-lg border border-[#232329] bg-[#0B0B0C] p-3 font-mono text-[11px] text-[#8E8E98]">
-              <Dumbbell className="mb-1 inline h-3.5 w-3.5 text-[#F5C563] mr-1.5" />
+            <div className="mt-4 rounded-lg border border-[#242429] bg-[#0B0B0D] p-3 font-mono text-[11px] text-[#8E8E98]">
+              <Dumbbell className="mb-1 inline h-3.5 w-3.5 text-[#60A5FA] mr-1.5" />
               Gain target: +0.25 to +0.35 kg/week. If weight stalls for 2 weeks, add +150 kcal to Post-Workout or Dinner.
             </div>
           </Card>

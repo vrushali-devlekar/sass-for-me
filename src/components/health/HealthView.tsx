@@ -58,7 +58,7 @@ export const HealthView: React.FC<HealthViewProps> = ({
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#232329] bg-[#131316] p-1">
+        <div className="inline-flex rounded-lg border border-[#242429] bg-[#141417] p-1">
           {(
             [
               { id: 'workout', label: 'Workout' },
@@ -72,8 +72,8 @@ export const HealthView: React.FC<HealthViewProps> = ({
               onClick={() => onSelectSubTab(tab.id)}
               className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
                 activeSubTab === tab.id
-                  ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-                  : 'text-[#A1A1AA] hover:text-[#F5F5F7]'
+                  ? 'bg-[#F4F4F5] text-[#0B0B0D]'
+                  : 'bg-[#141417] text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F4F4F5]'
               }`}
             >
               {tab.label}

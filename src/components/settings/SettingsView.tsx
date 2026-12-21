@@ -181,7 +181,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Secure Context Warning Banner */}
       {!isSecure && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">
+        <div className="flex items-start gap-3 rounded-xl border border-[#92400E] bg-[#271C11] p-4 text-xs text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <div>
             <div className="font-semibold text-amber-300">
@@ -213,7 +213,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               }
             />
 
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#232329] bg-[#0B0B0C] p-3">
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#242429] bg-[#0B0B0D] p-3">
               <span className="text-xs font-medium text-[#F5F5F7]">Enable Discord Alerts</span>
               <input
                 type="checkbox"
@@ -224,7 +224,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     discordEnabled: e.target.checked,
                   }))
                 }
-                className="h-4 w-4 accent-[#F5C563]"
+                className="h-4 w-4 accent-[#3B82F6]"
               />
             </label>
 
@@ -243,12 +243,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     }))
                   }
                   placeholder="https://discord.com/api/webhooks/..."
-                  className="flex-1 rounded-xl border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#242429] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowWebhookUrl((s) => !s)}
-                  className="rounded-xl border border-[#232329] bg-[#1A1A1F] px-3 text-[#8E8E98] hover:text-[#F5F5F7]"
+                  className="rounded-xl border border-[#242429] bg-[#1E1E24] px-3 text-[#8E8E98] hover:text-[#F5F5F7]"
                   aria-label={showWebhookUrl ? 'Hide webhook URL' : 'Show webhook URL'}
                 >
                   {showWebhookUrl ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -260,7 +260,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="button"
               onClick={handleTestDiscord}
               disabled={discordResult.loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FAF3D3] px-4 py-2.5 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3] disabled:opacity-50 transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F4F4F5] px-4 py-2.5 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB] disabled:opacity-50 transition-colors"
             >
               <Send className="h-3.5 w-3.5" />
               {discordResult.loading ? 'Sending...' : 'Send Test Notification'}
@@ -270,10 +270,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div
                 className={`rounded-xl border p-3 font-mono text-[11px] ${
                   discordResult.ok
-                    ? 'border-[#F5C563]/40 bg-[#F5C563]/10 text-[#FAF3D3]'
+                    ? 'border-[#3B82F6] bg-[#1E293B] text-[#F4F4F5]'
                     : discordResult.loading
-                      ? 'border-[#232329] bg-[#0B0B0C] text-[#A1A1AA]'
-                      : 'border-red-500/40 bg-red-500/10 text-red-300'
+                      ? 'border-[#242429] bg-[#0B0B0D] text-[#A1A1AA]'
+                      : 'border-[#991B1B] bg-[#2A1416] text-red-300'
                 }`}
               >
                 {discordResult.message}
@@ -293,7 +293,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               }
             />
 
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#232329] bg-[#0B0B0C] p-3">
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#242429] bg-[#0B0B0D] p-3">
               <span className="text-xs font-medium text-[#F5F5F7]">Enable ntfy.sh Alerts</span>
               <input
                 type="checkbox"
@@ -304,7 +304,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     ntfyEnabled: e.target.checked,
                   }))
                 }
-                className="h-4 w-4 accent-[#F5C563]"
+                className="h-4 w-4 accent-[#3B82F6]"
               />
             </label>
 
@@ -323,7 +323,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     }))
                   }
                   placeholder="https://ntfy.sh"
-                  className="w-full rounded-xl border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                  className="w-full rounded-xl border border-[#242429] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                 />
               </div>
 
@@ -342,14 +342,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       }))
                     }
                     placeholder="vrushali-os-secret-topic"
-                    className="flex-1 rounded-xl border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                    className="flex-1 rounded-xl border border-[#242429] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleGenerateRandomTopic}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#232329] bg-[#1A1A1F] px-3 py-2 text-xs font-medium text-[#FAF3D3] hover:border-[#F5C563]/50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#242429] bg-[#1E1E24] px-3 py-2 text-xs font-medium text-[#F4F4F5] hover:border-[#3B82F6]"
                   >
-                    <RefreshCw className="h-3.5 w-3.5 text-[#F5C563]" />
+                    <RefreshCw className="h-3.5 w-3.5 text-[#60A5FA]" />
                     Generate
                   </button>
                 </div>
@@ -360,9 +360,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="button"
               onClick={handleTestNtfy}
               disabled={ntfyResult.loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#232329] bg-[#1A1A1F] px-4 py-2.5 text-xs font-semibold text-[#FAF3D3] hover:border-[#F5C563]/50 disabled:opacity-50 transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#242429] bg-[#1E1E24] px-4 py-2.5 text-xs font-semibold text-[#F4F4F5] hover:border-[#3B82F6] disabled:opacity-50 transition-colors"
             >
-              <Send className="h-3.5 w-3.5 text-[#F5C563]" />
+              <Send className="h-3.5 w-3.5 text-[#60A5FA]" />
               {ntfyResult.loading ? 'Sending...' : 'Send Test ntfy Push'}
             </button>
 
@@ -370,10 +370,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div
                 className={`rounded-xl border p-3 font-mono text-[11px] ${
                   ntfyResult.ok
-                    ? 'border-[#F5C563]/40 bg-[#F5C563]/10 text-[#FAF3D3]'
+                    ? 'border-[#3B82F6] bg-[#1E293B] text-[#F4F4F5]'
                     : ntfyResult.loading
-                      ? 'border-[#232329] bg-[#0B0B0C] text-[#A1A1AA]'
-                      : 'border-red-500/40 bg-red-500/10 text-red-300'
+                      ? 'border-[#242429] bg-[#0B0B0D] text-[#A1A1AA]'
+                      : 'border-[#991B1B] bg-[#2A1416] text-red-300'
                 }`}
               >
                 {ntfyResult.message}
@@ -402,7 +402,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             }
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#232329] bg-[#0B0B0C] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#242429] bg-[#0B0B0D] p-3">
             <label className="flex items-center gap-2.5 text-xs font-medium text-[#F5F5F7]">
               <input
                 type="checkbox"
@@ -413,7 +413,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     browserEnabled: e.target.checked,
                   }))
                 }
-                className="h-4 w-4 accent-[#F5C563]"
+                className="h-4 w-4 accent-[#3B82F6]"
               />
               Enable Browser / PWA Alerts
             </label>
@@ -421,16 +421,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 type="button"
                 onClick={handleEnableNotificationsClick}
-                className="rounded-lg border border-[#F5C563]/40 bg-[#F5C563]/10 px-3 py-1.5 text-xs font-semibold text-[#FAF3D3] hover:bg-[#F5C563]/20"
+                className="rounded-lg border border-[#3B82F6] bg-[#1E293B] px-3 py-1.5 text-xs font-semibold text-[#F4F4F5] hover:bg-[#2B2B36]"
               >
                 Enable Notifications
               </button>
               <button
                 type="button"
                 onClick={onSendTestNotification}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#232329] bg-[#1A1A1F] px-3 py-1.5 text-xs font-medium text-[#F5F5F7] hover:border-[#F5C563]/40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#242429] bg-[#1E1E24] px-3 py-1.5 text-xs font-medium text-[#F5F5F7] hover:border-[#3B82F6]"
               >
-                <Bell className="h-3.5 w-3.5 text-[#F5C563]" />
+                <Bell className="h-3.5 w-3.5 text-[#60A5FA]" />
                 Test Alert
               </button>
             </div>
@@ -456,7 +456,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             ).map((item) => (
               <div
                 key={item.key}
-                className="flex items-center justify-between rounded-xl border border-[#232329] bg-[#0B0B0C] px-3 py-2"
+                className="flex items-center justify-between rounded-xl border border-[#242429] bg-[#0B0B0D] px-3 py-2"
               >
                 <span className="text-xs text-[#F5F5F7]">{item.label}</span>
                 <input
@@ -469,11 +469,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       reminders: { ...prev.reminders, [item.key]: val },
                     }));
                   }}
-                  className="rounded-lg border border-[#232329] bg-[#131316] px-2 py-1 font-mono text-xs text-[#FAF3D3] focus:border-[#F5C563]/50 focus:outline-none"
+                  className="rounded-lg border border-[#242429] bg-[#141417] px-2 py-1 font-mono text-xs text-[#F4F4F5] focus:border-[#3B82F6] focus:outline-none"
                 />
               </div>
             ))}
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#232329] bg-[#0B0B0C] px-3 py-2.5">
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#242429] bg-[#0B0B0D] px-3 py-2.5">
               <span className="text-xs text-[#F5F5F7]">
                 Hourly Posture & Jaw/Eye Reset (2–5 PM & 7–9 PM)
               </span>
@@ -486,9 +486,61 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     reminders: { ...prev.reminders, postureHourlyEnabled: e.target.checked },
                   }))
                 }
-                className="h-4 w-4 accent-[#F5C563]"
+                className="h-4 w-4 accent-[#3B82F6]"
               />
             </label>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#8E8E98]">
+              Check-In &amp; Session Alerts (/log)
+            </div>
+            {(
+              [
+                {
+                  key: 'studyCheckInOut',
+                  label: 'Study Check-In & Check-Out (with session duration)',
+                },
+                {
+                  key: 'longBreakWarning',
+                  label: 'Long Break Warning (if study break exceeds 20 min)',
+                },
+                {
+                  key: 'mealCheckOut',
+                  label: 'Lunch & Dinner Check-Out Confirmation',
+                },
+              ] as const
+            ).map((item) => {
+              const alerts = ns.checkInAlerts ?? {
+                studyCheckInOut: true,
+                longBreakWarning: true,
+                mealCheckOut: true,
+              };
+              return (
+                <label
+                  key={item.key}
+                  className="flex cursor-pointer items-center justify-between rounded-xl border border-[#1F1F24] bg-[#0A0A0C] px-3 py-2.5"
+                >
+                  <span className="text-xs text-[#F5F5F7]">{item.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={alerts[item.key]}
+                    onChange={(e) =>
+                      onUpdateNotificationSettings((prev) => ({
+                        ...prev,
+                        checkInAlerts: {
+                          studyCheckInOut: prev.checkInAlerts?.studyCheckInOut ?? true,
+                          longBreakWarning: prev.checkInAlerts?.longBreakWarning ?? true,
+                          mealCheckOut: prev.checkInAlerts?.mealCheckOut ?? true,
+                          [item.key]: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="h-4 w-4 accent-[#A3E635]"
+                  />
+                </label>
+              );
+            })}
           </div>
         </Card>
       </div>
@@ -506,7 +558,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           }
         />
         {recentDebugLogs.length === 0 ? (
-          <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-6 text-center font-mono text-xs text-[#8E8E98]">
+          <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-6 text-center font-mono text-xs text-[#8E8E98]">
             No notification attempts recorded yet. Click "Send Test Notification" above.
           </div>
         ) : (
@@ -514,11 +566,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {recentDebugLogs.map((entry) => (
               <div
                 key={entry.id}
-                className="flex flex-col gap-1.5 rounded-xl border border-[#232329] bg-[#0B0B0C] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-1.5 rounded-xl border border-[#242429] bg-[#0B0B0D] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-start gap-2.5">
                   {entry.status === 'sent' ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5C563]" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#60A5FA]" />
                   ) : (
                     <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
                   )}
@@ -529,7 +581,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       </span>
                       <span
                         className={
-                          entry.status === 'sent' ? 'text-[#FAF3D3]' : 'text-red-400'
+                          entry.status === 'sent' ? 'text-[#F4F4F5]' : 'text-red-400'
                         }
                       >
                         [{entry.status.toUpperCase()}]
@@ -572,7 +624,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             step={250}
             value={state.waterTargetMl}
             onChange={(e) => onSetWaterTarget(Number(e.target.value))}
-            className="w-full accent-[#F5C563]"
+            className="w-full accent-[#3B82F6]"
           />
           <div className="mt-1 flex justify-between font-mono text-[11px] text-[#8E8E98]">
             <span>1,000 ml (1 L)</span>
@@ -590,7 +642,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => exportStateJson(state)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FAF3D3] px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4F4F5] px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
             >
               <Download className="h-3.5 w-3.5" />
               Export JSON Backup
@@ -598,7 +650,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => importRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#232329] bg-[#1A1A1F] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] hover:border-[#F5C563]/50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#242429] bg-[#1E1E24] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] hover:border-[#3B82F6]"
             >
               <Upload className="h-3.5 w-3.5" />
               Import JSON Backup
@@ -612,7 +664,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
           {importStatus && (
-            <p className="mt-2 font-mono text-xs text-[#FAF3D3]">{importStatus}</p>
+            <p className="mt-2 font-mono text-xs text-[#F4F4F5]">{importStatus}</p>
           )}
         </Card>
       </div>

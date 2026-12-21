@@ -1,4 +1,4 @@
-const CACHE_NAME = 'devpulse-os-v1';
+const CACHE_NAME = 'devpulse-os-v3';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

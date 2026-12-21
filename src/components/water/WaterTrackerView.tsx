@@ -38,30 +38,46 @@ export const WaterTrackerView: React.FC<WaterTrackerViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Liquid Progress Widget */}
-        <Card className="lg:col-span-6 flex flex-col items-center justify-center py-8">
-          <div className="relative h-64 w-44 overflow-hidden rounded-2xl border border-[#232329] bg-[#0B0B0C]">
-            {/* Liquid Fill */}
-            <div
-              className="absolute inset-x-0 bottom-0 bg-[#F5C563]/20 border-t-2 border-[#F5C563] transition-all duration-500"
-              style={{ height: `${pct}%` }}
-            />
-            {/* Center Readout */}
-            <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
-              <Droplets className="h-6 w-6 text-[#F5C563]" />
-              <div className="mt-2 font-mono text-3xl font-bold text-[#F5F5F7]">{pct}%</div>
-              <div className="mt-1 font-mono text-xs text-[#FAF3D3]">
-                {totalMl} / {state.waterTargetMl} ml
-              </div>
+        {/* Dot-Matrix 1 L Progress Widget */}
+        <Card className="lg:col-span-6 flex flex-col justify-between py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#F4F4F5]">
+              <Droplets className="h-4 w-4 text-[#60A5FA]" />
+              <span>Hydration Matrix</span>
+            </div>
+            <span className="font-mono text-xs font-semibold text-[#60A5FA]">{pct}%</span>
+          </div>
+
+          <div className="my-6 flex flex-col items-center">
+            <div className="font-mono text-4xl font-bold tracking-tight text-[#F4F4F5]">
+              {totalMl}
+              <span className="ml-1.5 text-sm font-normal text-[#A1A1AA]">
+                / {state.waterTargetMl} ml
+              </span>
+            </div>
+
+            {/* 10x2 Dot-Matrix Grid (each dot = 5% / 50ml) */}
+            <div className="mt-5 grid w-full max-w-xs grid-cols-10 gap-2 rounded-xl border border-[#242429] bg-[#0B0B0D] p-4">
+              {Array.from({ length: 20 }).map((_, idx) => {
+                const filled = idx < Math.round((pct / 100) * 20);
+                return (
+                  <span
+                    key={idx}
+                    className={`h-3.5 w-full rounded-sm transition-colors duration-150 ${
+                      filled ? 'bg-[#3B82F6]' : 'bg-[#1E1E24]'
+                    }`}
+                  />
+                );
+              })}
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {[200, 250, 500].map((amt) => (
               <button
                 key={amt}
                 onClick={() => onAddWater(amt)}
-                className="rounded-lg border border-[#F5C563]/30 bg-[#F5C563]/10 px-4 py-2 font-mono text-xs font-semibold text-[#FAF3D3] hover:bg-[#F5C563] hover:text-[#0B0B0C] transition-colors"
+                className="min-h-[40px] rounded-lg bg-[#3B82F6] px-4 py-2 font-mono text-xs font-semibold text-[#FFFFFF] hover:bg-[#2563EB] transition-colors"
               >
                 +{amt} ml
               </button>
@@ -69,7 +85,7 @@ export const WaterTrackerView: React.FC<WaterTrackerViewProps> = ({
             <button
               onClick={onUndoWater}
               disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#232329] bg-[#1A1A1F] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F5F5F7] disabled:opacity-40"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#2A2A32] bg-[#1E1E24] px-3 py-2 text-xs font-medium text-[#F4F4F5] hover:bg-[#27272F] disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Undo

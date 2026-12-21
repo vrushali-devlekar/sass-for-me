@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Archive,
   Briefcase,
@@ -19,6 +19,7 @@ import {
   NIGHTLY_REVISION_PROMPTS,
 } from '../../data/curriculum';
 import { createEmptyDayProgress } from '../../storage/repository';
+import type { NotificationPayload } from '../../services/notifications';
 import type {
   DayProgress,
   DevPulseState,
@@ -29,6 +30,7 @@ import type {
 import { getTodayKey } from '../../utils/date';
 import { GitCommitsView } from '../commits/GitCommitsView';
 import { Badge, Card, ProgressBar, SectionHeader } from '../ui/Primitives';
+import { WeeklyCodingOverview } from './WeeklyCodingOverview';
 
 interface CodingTrackerViewProps {
   state: DevPulseState;
@@ -38,6 +40,7 @@ interface CodingTrackerViewProps {
   onUpdateJobStatus: (id: string, status: JobStatus) => void;
   onDeleteJob: (id: string) => void;
   onLogCommit: (payload: { message: string; repo: string; branch: string; url?: string }) => void;
+  onSendWeeklySummary: (payload: NotificationPayload) => Promise<void>;
 }
 
 const PLATFORMS: JobPlatform[] = [
@@ -59,12 +62,21 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
   onUpdateJobStatus,
   onDeleteJob,
   onLogCommit,
+  onSendWeeklySummary,
 }) => {
   const [subTab, setSubTab] = useState<'curriculum' | 'jobs' | 'commits'>('curriculum');
   const [notesDrawerOpen, setNotesDrawerOpen] = useState<boolean>(false);
   const [notesTab, setNotesTab] = useState<'concept' | 'interview' | 'mistake'>('concept');
   const [showArchivedDays, setShowArchivedDays] = useState<boolean>(false);
   const [manualOverrides, setManualOverrides] = useState<Record<string, boolean>>({});
+  const dayChecklistRef = useRef<HTMLDivElement>(null);
+
+  const handleJumpToDay = (day: number) => {
+    onSelectDay(day);
+    window.requestAnimationFrame(() => {
+      dayChecklistRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   // Job form state
   const [company, setCompany] = useState('');
@@ -150,12 +162,12 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Current Day Switcher */}
-          <div className="inline-flex items-center gap-1 rounded-lg border border-[#232329] bg-[#131316] p-1">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-[#242429] bg-[#141417] p-1">
             <button
               type="button"
               onClick={() => onSelectDay(Math.max(6, state.activeCodingDay - 1))}
               disabled={state.activeCodingDay <= 6}
-              className="flex h-8 w-8 items-center justify-center rounded text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F5F5F7] disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F5F5F7] disabled:opacity-30"
               aria-label="Previous sprint day"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -164,7 +176,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
               value={Math.max(6, state.activeCodingDay)}
               onChange={(e) => onSelectDay(Number(e.target.value))}
               aria-label="Current Day switcher"
-              className="rounded bg-[#0B0B0C] px-2 py-1.5 font-mono text-xs text-[#FAF3D3] focus:outline-none"
+              className="rounded bg-[#0B0B0D] px-2 py-1.5 font-mono text-xs text-[#F4F4F5] focus:outline-none"
             >
               {sprintDays.map((d) => (
                 <option key={d.day} value={d.day}>
@@ -176,7 +188,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
               type="button"
               onClick={() => onSelectDay(Math.min(21, state.activeCodingDay + 1))}
               disabled={state.activeCodingDay >= 21}
-              className="flex h-8 w-8 items-center justify-center rounded text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F5F5F7] disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F5F5F7] disabled:opacity-30"
               aria-label="Next sprint day"
             >
               <ChevronRight className="h-4 w-4" />
@@ -186,13 +198,13 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
           <button
             type="button"
             onClick={() => setNotesDrawerOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#F5C563]/40 bg-[#F5C563]/10 px-3 py-1.5 text-xs font-semibold text-[#FAF3D3] hover:bg-[#F5C563]/20 transition-colors duration-150"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#2A2A32] bg-[#1E1E24] px-3 py-1.5 text-xs font-semibold text-[#F4F4F5] hover:bg-[#27272F] transition-colors duration-150"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-3.5 w-3.5 text-[#60A5FA]" />
             Notes Drawer
           </button>
 
-          <div className="inline-flex rounded-lg border border-[#232329] bg-[#131316] p-1">
+          <div className="inline-flex rounded-lg border border-[#242429] bg-[#141417] p-1">
             {(
               [
                 { id: 'curriculum', label: 'Sprint' },
@@ -205,8 +217,8 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 onClick={() => setSubTab(t.id)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
                   subTab === t.id
-                    ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-                    : 'text-[#A1A1AA] hover:text-[#F5F5F7]'
+                    ? 'bg-[#F4F4F5] text-[#0B0B0D]'
+                    : 'bg-[#141417] text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F4F4F5]'
                 }`}
               >
                 {t.label}
@@ -217,7 +229,14 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
       </div>
 
       {subTab === 'curriculum' && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="space-y-5">
+          <WeeklyCodingOverview
+            state={state}
+            onJumpToDay={handleJumpToDay}
+            onSendWeeklySummary={onSendWeeklySummary}
+          />
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left: Sprint Selector + Collapsed Archived Days 1-5 */}
           <div className="space-y-4 lg:col-span-4">
             <Card className="p-3 sm:p-4">
@@ -227,7 +246,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 className="flex min-h-[36px] w-full items-center justify-between text-left"
               >
                 <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8E8E98]">
-                  <Archive className="h-3.5 w-3.5 text-[#F5C563]" />
+                  <Archive className="h-3.5 w-3.5 text-[#60A5FA]" />
                   Archived (Days 1–5)
                 </span>
                 {showArchivedDays ? (
@@ -245,13 +264,13 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                         key={dayObj.day}
                         type="button"
                         onClick={() => onSelectDay(dayObj.day)}
-                        className="flex w-full items-center justify-between rounded-lg border border-[#232329] bg-[#0B0B0C] px-2.5 py-2 text-left text-xs text-[#8E8E98] hover:border-[#2E2E36]"
+                        className="flex w-full items-center justify-between rounded-lg border border-[#242429] bg-[#0B0B0D] px-2.5 py-2 text-left text-xs text-[#8E8E98] hover:border-[#2E2E36]"
                       >
                         <span>
                           <span className="font-mono mr-1.5">D0{dayObj.day}</span>
                           {dayObj.title}
                         </span>
-                        {isDone && <Check className="h-3 w-3 text-[#F5C563]" />}
+                        {isDone && <Check className="h-3 w-3 text-[#60A5FA]" />}
                       </button>
                     );
                   })}
@@ -267,7 +286,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
               return (
                 <Card key={weekNum} className="p-3 sm:p-4">
                   <div className="mb-2.5 flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5C563]">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#60A5FA]">
                       Week {weekNum}
                     </span>
                     <span className="text-[11px] text-[#8E8E98]">{weekDays[0]?.weekTitle}</span>
@@ -281,8 +300,8 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                           key={dayObj.day}
                           className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors duration-150 ${
                             isActive
-                              ? 'border-[#F5C563]/50 bg-[#F5C563]/10'
-                              : 'border-[#232329] bg-[#0B0B0C] hover:border-[#2E2E36]'
+                              ? 'border-[#3B82F6] bg-[#2B2B36]'
+                              : 'border-[#242429] bg-[#0B0B0D] hover:bg-[#1E1E24]'
                           }`}
                         >
                           <button
@@ -296,8 +315,8 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                             }
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
                               isDone
-                                ? 'border-[#F5C563] bg-[#FAF3D3] text-[#0B0B0C]'
-                                : 'border-[#3F3F46] bg-transparent hover:border-[#F5C563]'
+                                ? 'border-[#3B82F6] bg-[#3B82F6] text-[#FFFFFF]'
+                                : 'border-[#3F3F46] bg-[#1E1E24] hover:border-[#60A5FA]'
                             }`}
                           >
                             {isDone && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -309,7 +328,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                           >
                             <span
                               className={`text-xs font-medium ${
-                                isActive ? 'text-[#FAF3D3]' : 'text-[#F5F5F7]'
+                                isActive ? 'text-[#F4F4F5]' : 'text-[#F5F5F7]'
                               }`}
                             >
                               <span className="font-mono text-[#8E8E98] mr-1.5">
@@ -328,7 +347,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
           </div>
 
           {/* Right: Active Day Workspace */}
-          <div className="space-y-4 lg:col-span-8">
+          <div ref={dayChecklistRef} className="space-y-4 lg:col-span-8 scroll-mt-4">
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -350,8 +369,8 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                   }
                   className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
                     progress.completed
-                      ? 'bg-[#FAF3D3] text-[#0B0B0C]'
-                      : 'border border-[#232329] bg-[#1A1A1F] text-[#F5F5F7] hover:border-[#F5C563]/50'
+                      ? 'bg-[#F4F4F5] text-[#0B0B0C]'
+                      : 'border border-[#242429] bg-[#1E1E24] text-[#F5F5F7] hover:border-[#3B82F6]'
                   }`}
                 >
                   <Check className="h-3.5 w-3.5" />
@@ -361,7 +380,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
               <div className="mt-4 space-y-1.5">
                 <div className="flex justify-between font-mono text-xs">
                   <span className="text-[#8E8E98]">Checklist Completion</span>
-                  <span className="text-[#FAF3D3]">{dayPct}%</span>
+                  <span className="text-[#F4F4F5]">{dayPct}%</span>
                 </div>
                 <ProgressBar value={dayPct} />
               </div>
@@ -394,21 +413,21 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                       }
                       className={`flex min-h-[44px] items-start gap-2.5 rounded-lg border p-3 text-left transition-colors duration-150 ${
                         checked
-                          ? 'border-[#F5C563]/30 bg-[#F5C563]/5'
-                          : 'border-[#232329] bg-[#0B0B0C] hover:border-[#2E2E36]'
+                          ? 'border-[#3B82F6] bg-[#2B2B36]'
+                          : 'border-[#2A2A32] bg-[#1E1E24] hover:bg-[#27272F]'
                       }`}
                     >
                       <span
                         className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                           checked
-                            ? 'border-[#F5C563] bg-[#FAF3D3] text-[#0B0B0C]'
+                            ? 'border-[#3B82F6] bg-[#F4F4F5] text-[#0B0B0C]'
                             : 'border-[#3F3F46]'
                         }`}
                       >
                         {checked && <Check className="h-3 w-3 stroke-[3]" />}
                       </span>
                       <div>
-                        <div className="font-mono text-[11px] text-[#F5C563]">{block.timeRange}</div>
+                        <div className="font-mono text-[11px] text-[#60A5FA]">{block.timeRange}</div>
                         <div className={`text-xs font-medium ${checked ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
                           {block.title}
                         </div>
@@ -430,14 +449,14 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 >
                   <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F5F5F7]">
                     {isExpanded('topics', topicsAllDone) ? (
-                      <ChevronDown className="h-4 w-4 text-[#F5C563]" />
+                      <ChevronDown className="h-4 w-4 text-[#60A5FA]" />
                     ) : (
                       <ChevronRight className="h-4 w-4 text-[#8E8E98]" />
                     )}
                     Core Topics ({progress.completedTopics.length}/{selectedDay.topics.length})
                   </span>
                   {topicsAllDone && (
-                    <span className="font-mono text-[11px] text-[#F5C563]">All done · auto-collapsed</span>
+                    <span className="font-mono text-[11px] text-[#60A5FA]">All done · auto-collapsed</span>
                   )}
                 </button>
                 {isExpanded('topics', topicsAllDone) && (
@@ -447,7 +466,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                       return (
                         <label
                           key={topic}
-                          className="flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-[#1A1A1F]"
+                          className="flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-[#1E1E24]"
                         >
                           <input
                             type="checkbox"
@@ -458,7 +477,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                                 completedTopics: toggleArrayItem(prev.completedTopics, topic),
                               }))
                             }
-                            className="h-4 w-4 accent-[#F5C563]"
+                            className="h-4 w-4 accent-[#3B82F6]"
                           />
                           <span className={`text-xs ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
                             {topic}
@@ -470,7 +489,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 )}
               </div>
 
-              <div className="border-t border-[#232329]" />
+              <div className="border-t border-[#242429]" />
 
               {/* Practice Items */}
               <div>
@@ -481,14 +500,14 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 >
                   <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F5F5F7]">
                     {isExpanded('practice', practiceAllDone) ? (
-                      <ChevronDown className="h-4 w-4 text-[#F5C563]" />
+                      <ChevronDown className="h-4 w-4 text-[#60A5FA]" />
                     ) : (
                       <ChevronRight className="h-4 w-4 text-[#8E8E98]" />
                     )}
                     Coding Practice ({progress.completedPractice.length}/{selectedDay.practiceItems.length})
                   </span>
                   {practiceAllDone && (
-                    <span className="font-mono text-[11px] text-[#F5C563]">All done · auto-collapsed</span>
+                    <span className="font-mono text-[11px] text-[#60A5FA]">All done · auto-collapsed</span>
                   )}
                 </button>
                 {isExpanded('practice', practiceAllDone) && (
@@ -498,7 +517,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                       return (
                         <label
                           key={item}
-                          className="flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-[#1A1A1F]"
+                          className="flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-[#1E1E24]"
                         >
                           <input
                             type="checkbox"
@@ -509,7 +528,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                                 completedPractice: toggleArrayItem(prev.completedPractice, item),
                               }))
                             }
-                            className="h-4 w-4 accent-[#F5C563]"
+                            className="h-4 w-4 accent-[#3B82F6]"
                           />
                           <span className={`text-xs ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
                             {item}
@@ -521,7 +540,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 )}
               </div>
 
-              <div className="border-t border-[#232329]" />
+              <div className="border-t border-[#242429]" />
 
               {/* Interview Questions */}
               <div>
@@ -534,14 +553,14 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 >
                   <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F5F5F7]">
                     {isExpanded('questions', questionsAllDone) ? (
-                      <ChevronDown className="h-4 w-4 text-[#F5C563]" />
+                      <ChevronDown className="h-4 w-4 text-[#60A5FA]" />
                     ) : (
                       <ChevronRight className="h-4 w-4 text-[#8E8E98]" />
                     )}
                     Interview Prep ({progress.completedQuestions.length}/{selectedDay.interviewQuestions.length})
                   </span>
                   {questionsAllDone && (
-                    <span className="font-mono text-[11px] text-[#F5C563]">All done · auto-collapsed</span>
+                    <span className="font-mono text-[11px] text-[#60A5FA]">All done · auto-collapsed</span>
                   )}
                 </button>
                 {isExpanded('questions', questionsAllDone) && (
@@ -551,7 +570,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                       return (
                         <label
                           key={q}
-                          className="flex min-h-[38px] cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 hover:bg-[#1A1A1F]"
+                          className="flex min-h-[38px] cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 hover:bg-[#1E1E24]"
                         >
                           <input
                             type="checkbox"
@@ -562,7 +581,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                                 completedQuestions: toggleArrayItem(prev.completedQuestions, q),
                               }))
                             }
-                            className="mt-0.5 h-4 w-4 accent-[#F5C563]"
+                            className="mt-0.5 h-4 w-4 accent-[#3B82F6]"
                           />
                           <span className={`text-xs ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
                             {q}
@@ -574,10 +593,10 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 )}
               </div>
 
-              <div className="border-t border-[#232329]" />
+              <div className="border-t border-[#242429]" />
 
               {/* Daily Deliverable */}
-              <div className="rounded-lg border border-[#232329] bg-[#0B0B0C] p-3">
+              <div className="rounded-lg border border-[#242429] bg-[#0B0B0D] p-3">
                 <label className="flex cursor-pointer items-center gap-3">
                   <input
                     type="checkbox"
@@ -588,10 +607,10 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                         deliverableDone: !prev.deliverableDone,
                       }))
                     }
-                    className="h-4 w-4 accent-[#F5C563]"
+                    className="h-4 w-4 accent-[#3B82F6]"
                   />
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#F5C563]">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#60A5FA]">
                       Day {selectedDay.day} Deliverable
                     </div>
                     <div className="text-xs font-medium text-[#F5F5F7]">
@@ -601,6 +620,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 </label>
               </div>
             </Card>
+          </div>
           </div>
         </div>
       )}
@@ -612,7 +632,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
               title="Add Target Application"
               subtitle="Track Junior Full Stack, MERN, React, Node & Remote roles"
               right={
-                <div className="inline-flex rounded-lg border border-[#232329] bg-[#0B0B0C] p-0.5">
+                <div className="inline-flex rounded-lg border border-[#242429] bg-[#0B0B0D] p-0.5">
                   <button
                     type="button"
                     onClick={() => setJobViewMode('table')}
@@ -640,7 +660,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="Company name"
-                className="min-h-[42px] rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                className="min-h-[42px] rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
                 required
               />
               <input
@@ -648,13 +668,13 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="Role title"
-                className="min-h-[42px] rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none lg:col-span-2"
+                className="min-h-[42px] rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none lg:col-span-2"
                 required
               />
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value as JobPlatform)}
-                className="min-h-[42px] rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 text-xs text-[#F5F5F7] focus:border-[#F5C563]/50 focus:outline-none"
+                className="min-h-[42px] rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 text-xs text-[#F5F5F7] focus:border-[#3B82F6] focus:outline-none"
               >
                 {PLATFORMS.map((p) => (
                   <option key={p} value={p}>
@@ -667,7 +687,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 value={jobUrl}
                 onChange={(e) => setJobUrl(e.target.value)}
                 placeholder="Job URL (optional)"
-                className="min-h-[42px] rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                className="min-h-[42px] rounded-lg border border-[#242429] bg-[#0B0B0D] px-3 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
               />
               <div className="flex items-center gap-2">
                 <label className="flex items-center gap-1.5 text-xs text-[#A1A1AA]">
@@ -675,13 +695,13 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                     type="checkbox"
                     checked={remote}
                     onChange={(e) => setRemote(e.target.checked)}
-                    className="h-4 w-4 accent-[#F5C563]"
+                    className="h-4 w-4 accent-[#3B82F6]"
                   />
                   Remote
                 </label>
                 <button
                   type="submit"
-                  className="ml-auto inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-[#F5C563] px-3.5 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+                  className="ml-auto inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-[#3B82F6] px-3.5 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add
@@ -694,7 +714,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
             <Card className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#232329] font-mono text-[11px] text-[#8E8E98]">
+                  <tr className="border-b border-[#242429] font-mono text-[11px] text-[#8E8E98]">
                     <th className="pb-3 pr-4">COMPANY</th>
                     <th className="pb-3 pr-4">ROLE</th>
                     <th className="pb-3 pr-4">PLATFORM</th>
@@ -705,17 +725,17 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                 </thead>
                 <tbody className="divide-y divide-[#232329]">
                   {state.jobs.map((job) => (
-                    <tr key={job.id} className="hover:bg-[#1A1A1F]/50">
+                    <tr key={job.id} className="hover:bg-[#1E1E24]">
                       <td className="py-3 pr-4 font-medium text-[#F5F5F7]">
                         <div className="flex items-center gap-1.5">
-                          <Briefcase className="h-3.5 w-3.5 text-[#F5C563]" />
+                          <Briefcase className="h-3.5 w-3.5 text-[#60A5FA]" />
                           {job.company}
                         </div>
                       </td>
                       <td className="py-3 pr-4 text-[#A1A1AA]">
                         {job.role}
                         {job.remote && (
-                          <span className="ml-2 rounded border border-[#232329] bg-[#0B0B0C] px-1.5 py-0.5 font-mono text-[10px] text-[#FAF3D3]">
+                          <span className="ml-2 rounded border border-[#242429] bg-[#0B0B0D] px-1.5 py-0.5 font-mono text-[10px] text-[#F4F4F5]">
                             REMOTE
                           </span>
                         )}
@@ -729,7 +749,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                           onChange={(e) =>
                             onUpdateJobStatus(job.id, e.target.value as JobStatus)
                           }
-                          className="rounded border border-[#232329] bg-[#0B0B0C] px-2 py-1 font-mono text-[11px] text-[#F5F5F7]"
+                          className="rounded border border-[#242429] bg-[#0B0B0D] px-2 py-1 font-mono text-[11px] text-[#F5F5F7]"
                         >
                           {JOB_STATUSES.map((st) => (
                             <option key={st} value={st}>
@@ -748,7 +768,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                               href={job.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-[#8E8E98] hover:text-[#F5C563]"
+                              className="text-[#8E8E98] hover:text-[#60A5FA]"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </a>
@@ -784,12 +804,12 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                       {colJobs.map((job) => (
                         <div
                           key={job.id}
-                          className="rounded-lg border border-[#232329] bg-[#0B0B0C] p-2.5 space-y-1.5"
+                          className="rounded-lg border border-[#242429] bg-[#0B0B0D] p-2.5 space-y-1.5"
                         >
                           <div className="text-xs font-semibold text-[#F5F5F7]">{job.company}</div>
                           <div className="text-[11px] text-[#8E8E98]">{job.role}</div>
                           <div className="flex items-center justify-between pt-1">
-                            <span className="font-mono text-[10px] text-[#F5C563]">
+                            <span className="font-mono text-[10px] text-[#60A5FA]">
                               {job.platform}
                             </span>
                             <select
@@ -797,7 +817,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                               onChange={(e) =>
                                 onUpdateJobStatus(job.id, e.target.value as JobStatus)
                               }
-                              className="rounded border border-[#232329] bg-[#131316] px-1.5 py-0.5 font-mono text-[10px] text-[#A1A1AA]"
+                              className="rounded border border-[#242429] bg-[#141417] px-1.5 py-0.5 font-mono text-[10px] text-[#A1A1AA]"
                             >
                               {JOB_STATUSES.map((st) => (
                                 <option key={st} value={st}>
@@ -821,11 +841,11 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
 
       {/* Slide-Over Drawer for Concept / Interview / Mistake Notes + Nightly Prompts */}
       {notesDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-          <div className="flex h-full w-full max-w-lg flex-col border-l border-[#232329] bg-[#0B0B0C] p-5 shadow-2xl transition-transform duration-150 overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#232329] pb-4">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/75">
+          <div className="flex h-full w-full max-w-lg flex-col border-l border-[#242429] bg-[#0B0B0D] p-5 shadow-2xl transition-transform duration-150 overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#242429] pb-4">
               <div>
-                <div className="font-mono text-[11px] text-[#F5C563]">
+                <div className="font-mono text-[11px] text-[#60A5FA]">
                   DAY {selectedDay.day} REVISION DRAWER
                 </div>
                 <h3 className="text-sm font-semibold text-[#F5F5F7]">{selectedDay.title}</h3>
@@ -833,7 +853,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
               <button
                 type="button"
                 onClick={() => setNotesDrawerOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#232329] bg-[#131316] text-[#A1A1AA] hover:text-[#F5F5F7]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#242429] bg-[#141417] text-[#A1A1AA] hover:text-[#F5F5F7]"
                 aria-label="Close notes drawer"
               >
                 <X className="h-4 w-4" />
@@ -854,8 +874,8 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                   onClick={() => setNotesTab(t.id)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     notesTab === t.id
-                      ? 'border border-[#F5C563]/30 bg-[#F5C563]/15 text-[#FAF3D3]'
-                      : 'border border-[#232329] bg-[#131316] text-[#8E8E98] hover:text-[#F5F5F7]'
+                      ? 'border border-[#F4F4F5] bg-[#F4F4F5] text-[#0B0B0D]'
+                      : 'border border-[#2A2A32] bg-[#1E1E24] text-[#A1A1AA] hover:bg-[#27272F] hover:text-[#F4F4F5]'
                   }`}
                 >
                   {t.label}
@@ -890,7 +910,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                     ? 'Draft crisp 60-second verbal answers to today’s questions...'
                     : 'Log bugs, wrong assumptions, and what fixed them...'
               }
-              className="mt-3 w-full rounded-lg border border-[#232329] bg-[#131316] p-3 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+              className="mt-3 w-full rounded-lg border border-[#242429] bg-[#141417] p-3 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
             />
 
             <div className="mt-5">
@@ -903,7 +923,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                   return (
                     <label
                       key={idx}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-md border border-[#232329] bg-[#131316] px-3 py-2"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-md border border-[#242429] bg-[#141417] px-3 py-2"
                     >
                       <input
                         type="checkbox"
@@ -914,7 +934,7 @@ export const CodingTrackerView: React.FC<CodingTrackerViewProps> = ({
                             nightlyPromptsDone: togglePromptIndex(prev.nightlyPromptsDone, idx),
                           }))
                         }
-                        className="h-4 w-4 accent-[#F5C563]"
+                        className="h-4 w-4 accent-[#3B82F6]"
                       />
                       <span className="font-mono text-[11px] text-[#8E8E98]">0{idx + 1}.</span>
                       <span

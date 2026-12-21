@@ -183,12 +183,12 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
           subtitle="Non-comedogenic, gentle on gut-linked breakouts"
           right={
             stepTimerSec > 0 ? (
-              <div className="flex items-center gap-2 rounded-xl border border-[#FAF3D3]/40 bg-[#FAF3D3]/10 px-3 py-1 font-mono text-xs text-[#FAF3D3]">
-                <Timer className="h-3.5 w-3.5 text-[#F5C563]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#FAF3D3]/40 bg-[#1E293B] px-3 py-1 font-mono text-xs text-[#F4F4F5]">
+                <Timer className="h-3.5 w-3.5 text-[#60A5FA]" />
                 <span>{stepTimerLabel}: {stepTimerSec}s</span>
                 <button
                   onClick={() => setStepTimerRunning((r) => !r)}
-                  className="text-[#F5C563] hover:underline"
+                  className="text-[#60A5FA] hover:underline"
                 >
                   {stepTimerRunning ? 'Pause' : 'Resume'}
                 </button>
@@ -203,12 +203,12 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Morning Routine 09:10 AM */}
-          <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-4 space-y-3">
+          <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sun className="h-4 w-4 text-[#F5C563]" />
+                <Sun className="h-4 w-4 text-[#60A5FA]" />
                 <div>
-                  <div className="font-mono text-[11px] text-[#F5C563]">09:10 AM</div>
+                  <div className="font-mono text-[11px] text-[#60A5FA]">09:10 AM</div>
                   <div className="text-xs font-semibold text-[#F5F5F7]">Morning Routine</div>
                 </div>
               </div>
@@ -224,7 +224,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   <div
                     key={step.id}
                     className={`rounded-lg border p-2.5 ${
-                      done ? 'border-[#F5C563]/30 bg-[#F5C563]/5' : 'border-[#232329] bg-[#131316]'
+                      done ? 'border-[#3B82F6] bg-[#1E293B]' : 'border-[#242429] bg-[#141417]'
                     }`}
                   >
                     <label className="flex cursor-pointer items-start gap-2">
@@ -237,7 +237,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                             amStepsDone: toggleArr(prev.amStepsDone, step.id),
                           }))
                         }
-                        className="mt-0.5 h-3.5 w-3.5 accent-[#F5C563]"
+                        className="mt-0.5 h-3.5 w-3.5 accent-[#3B82F6]"
                       />
                       <div className="flex-1">
                         <div className={`text-xs font-medium ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
@@ -254,9 +254,9 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                           setStepTimerSec(step.timerSeconds!);
                           setStepTimerRunning(true);
                         }}
-                        className="mt-2 inline-flex items-center gap-1 rounded border border-[#232329] bg-[#0B0B0C] px-2 py-0.5 font-mono text-[10px] text-[#FAF3D3] hover:border-[#F5C563]/50"
+                        className="mt-2 inline-flex items-center gap-1 rounded border border-[#242429] bg-[#0B0B0D] px-2 py-0.5 font-mono text-[10px] text-[#F4F4F5] hover:border-[#3B82F6]"
                       >
-                        <Timer className="h-3 w-3 text-[#F5C563]" />
+                        <Timer className="h-3 w-3 text-[#60A5FA]" />
                         {step.timerSeconds}s timer
                       </button>
                     )}
@@ -267,12 +267,12 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
           </div>
 
           {/* Post-Workout Rinse 12:05 PM */}
-          <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-4 space-y-3">
+          <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#F5C563]" />
+                <Sparkles className="h-4 w-4 text-[#60A5FA]" />
                 <div>
-                  <div className="font-mono text-[11px] text-[#F5C563]">12:05 PM</div>
+                  <div className="font-mono text-[11px] text-[#60A5FA]">12:05 PM</div>
                   <div className="text-xs font-semibold text-[#F5F5F7]">Post-Workout & Shower</div>
                 </div>
               </div>
@@ -288,7 +288,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   <div
                     key={step.id}
                     className={`rounded-lg border p-2.5 ${
-                      done ? 'border-[#F5C563]/30 bg-[#F5C563]/5' : 'border-[#232329] bg-[#131316]'
+                      done ? 'border-[#3B82F6] bg-[#1E293B]' : 'border-[#242429] bg-[#141417]'
                     }`}
                   >
                     <label className="flex cursor-pointer items-start gap-2">
@@ -301,7 +301,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                             postWorkoutStepsDone: toggleArr(prev.postWorkoutStepsDone, step.id),
                           }))
                         }
-                        className="mt-0.5 h-3.5 w-3.5 accent-[#F5C563]"
+                        className="mt-0.5 h-3.5 w-3.5 accent-[#3B82F6]"
                       />
                       <div className="flex-1">
                         <div className={`text-xs font-medium ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
@@ -318,9 +318,9 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                           setStepTimerSec(step.timerSeconds!);
                           setStepTimerRunning(true);
                         }}
-                        className="mt-2 inline-flex items-center gap-1 rounded border border-[#232329] bg-[#0B0B0C] px-2 py-0.5 font-mono text-[10px] text-[#FAF3D3] hover:border-[#F5C563]/50"
+                        className="mt-2 inline-flex items-center gap-1 rounded border border-[#242429] bg-[#0B0B0D] px-2 py-0.5 font-mono text-[10px] text-[#F4F4F5] hover:border-[#3B82F6]"
                       >
-                        <Timer className="h-3 w-3 text-[#F5C563]" />
+                        <Timer className="h-3 w-3 text-[#60A5FA]" />
                         {step.timerSeconds}s timer
                       </button>
                     )}
@@ -331,12 +331,12 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
           </div>
 
           {/* Night Routine 12:30 AM */}
-          <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-4 space-y-3">
+          <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Moon className="h-4 w-4 text-[#FAF3D3]" />
+                <Moon className="h-4 w-4 text-[#F4F4F5]" />
                 <div>
-                  <div className="font-mono text-[11px] text-[#F5C563]">12:30 AM</div>
+                  <div className="font-mono text-[11px] text-[#60A5FA]">12:30 AM</div>
                   <div className="text-xs font-semibold text-[#F5F5F7]">Night Routine</div>
                 </div>
               </div>
@@ -345,9 +345,9 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
               </Badge>
             </div>
 
-            <div className="rounded-lg border border-[#F5C563]/30 bg-[#F5C563]/10 px-2.5 py-2 text-[11px]">
-              <span className="font-mono text-[#F5C563]">TONIGHT ({DAY_LABELS[todayDayIdx]}): </span>
-              <span className="font-semibold text-[#FAF3D3]">
+            <div className="rounded-lg border border-[#3B82F6] bg-[#1E293B] px-2.5 py-2 text-[11px]">
+              <span className="font-mono text-[#60A5FA]">TONIGHT ({DAY_LABELS[todayDayIdx]}): </span>
+              <span className="font-semibold text-[#F4F4F5]">
                 {tonightMode === 'actives'
                   ? 'Niacinamide (5–10%) or Salicylic Acid (2% BHA)'
                   : 'Barrier Recovery Night (Soothing Gel Only, No Actives)'}
@@ -361,7 +361,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   <div
                     key={step.id}
                     className={`rounded-lg border p-2.5 ${
-                      done ? 'border-[#F5C563]/30 bg-[#F5C563]/5' : 'border-[#232329] bg-[#131316]'
+                      done ? 'border-[#3B82F6] bg-[#1E293B]' : 'border-[#242429] bg-[#141417]'
                     }`}
                   >
                     <label className="flex cursor-pointer items-start gap-2">
@@ -374,7 +374,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                             pmStepsDone: toggleArr(prev.pmStepsDone, step.id),
                           }))
                         }
-                        className="mt-0.5 h-3.5 w-3.5 accent-[#F5C563]"
+                        className="mt-0.5 h-3.5 w-3.5 accent-[#3B82F6]"
                       />
                       <div className="flex-1">
                         <div className={`text-xs font-medium ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
@@ -391,9 +391,9 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                           setStepTimerSec(step.timerSeconds!);
                           setStepTimerRunning(true);
                         }}
-                        className="mt-2 inline-flex items-center gap-1 rounded border border-[#232329] bg-[#0B0B0C] px-2 py-0.5 font-mono text-[10px] text-[#FAF3D3] hover:border-[#F5C563]/50"
+                        className="mt-2 inline-flex items-center gap-1 rounded border border-[#242429] bg-[#0B0B0D] px-2 py-0.5 font-mono text-[10px] text-[#F4F4F5] hover:border-[#3B82F6]"
                       >
-                        <Timer className="h-3 w-3 text-[#F5C563]" />
+                        <Timer className="h-3 w-3 text-[#60A5FA]" />
                         {step.timerSeconds}s timer
                       </button>
                     )}
@@ -406,7 +406,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
 
         {/* Editable Alternating Treatment Schedule + Weekly Care */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-3.5">
+          <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-3.5">
             <div className="mb-2 font-mono text-[11px] text-[#8E8E98]">
               ALTERNATING NIGHT TREATMENT SCHEDULE (CLICK TO TOGGLE)
             </div>
@@ -420,8 +420,8 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                     onClick={() => onToggleNightScheduleDay(dIdx)}
                     className={`rounded-lg border p-2 text-center transition-colors ${
                       mode === 'actives'
-                        ? 'border-[#FAF3D3]/50 bg-[#FAF3D3] text-[#0B0B0C]'
-                        : 'border-[#232329] bg-[#131316] text-[#A1A1AA]'
+                        ? 'border-[#FAF3D3]/50 bg-[#F4F4F5] text-[#0B0B0C]'
+                        : 'border-[#242429] bg-[#141417] text-[#A1A1AA]'
                     }`}
                   >
                     <div className="font-mono text-[11px] font-semibold">{DAY_LABELS[dIdx]}</div>
@@ -434,7 +434,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#232329] bg-[#0B0B0C] p-3.5 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#242429] bg-[#0B0B0D] p-3.5 sm:flex-row sm:items-center">
             <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[#F5F5F7]">
               <input
                 type="checkbox"
@@ -445,7 +445,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                     weeklyClayMaskDone: !prev.weeklyClayMaskDone,
                   }))
                 }
-                className="h-4 w-4 accent-[#F5C563]"
+                className="h-4 w-4 accent-[#3B82F6]"
               />
               <span>Weekly Clay Mask / Gentle Exfoliation (1x/wk)</span>
             </label>
@@ -454,8 +454,8 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
               onClick={onMarkPillowcaseChanged}
               className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] transition-colors ${
                 daysSincePillowcase >= 3
-                  ? 'border-amber-400/50 bg-amber-500/10 text-amber-300'
-                  : 'border-[#232329] bg-[#131316] text-[#FAF3D3]'
+                  ? 'border-[#92400E] bg-[#271C11] text-amber-300'
+                  : 'border-[#242429] bg-[#141417] text-[#F4F4F5]'
               }`}
             >
               Pillowcase: {daysSincePillowcase}d ago (Reset)
@@ -476,10 +476,10 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
             }
           />
 
-          <div className="flex items-center justify-between rounded-xl border border-[#232329] bg-[#0B0B0C] p-3.5">
+          <div className="flex items-center justify-between rounded-xl border border-[#242429] bg-[#0B0B0D] p-3.5">
             <div>
               <div className="font-mono text-[11px] text-[#8E8E98]">2-MINUTE MICRO-DRILL TIMER</div>
-              <div className="font-mono text-2xl font-bold text-[#FAF3D3]">
+              <div className="font-mono text-2xl font-bold text-[#F4F4F5]">
                 {String(Math.floor(postureSec / 60)).padStart(2, '0')}:
                 {String(postureSec % 60).padStart(2, '0')}
               </div>
@@ -488,7 +488,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPostureRunning((r) => !r)}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#FAF3D3] px-3 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#F4F4F5] px-3 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
               >
                 {postureRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {postureRunning ? 'Pause' : 'Start 2m'}
@@ -499,7 +499,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   setPostureRunning(false);
                   setPostureSec(120);
                 }}
-                className="rounded-xl border border-[#232329] bg-[#131316] p-2 text-[#8E8E98] hover:text-[#F5F5F7]"
+                className="rounded-xl border border-[#242429] bg-[#141417] p-2 text-[#8E8E98] hover:text-[#F5F5F7]"
                 aria-label="Reset posture timer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -512,9 +512,9 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                     postureResetsCount: prev.postureResetsCount + 1,
                   }))
                 }
-                className="inline-flex items-center gap-1 rounded-xl border border-[#F5C563]/40 bg-[#F5C563]/10 px-3 py-2 text-xs font-semibold text-[#FAF3D3]"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#3B82F6] bg-[#1E293B] px-3 py-2 text-xs font-semibold text-[#F4F4F5]"
               >
-                <Plus className="h-3.5 w-3.5 text-[#F5C563]" />
+                <Plus className="h-3.5 w-3.5 text-[#60A5FA]" />
                 Log Reset
               </button>
             </div>
@@ -524,7 +524,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
             {POSTURE_MICRO_DRILLS.map((drill) => (
               <div
                 key={drill.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-[#232329] bg-[#0B0B0C] p-3"
+                className="flex items-start justify-between gap-3 rounded-xl border border-[#242429] bg-[#0B0B0D] p-3"
               >
                 <div>
                   <div className="text-xs font-semibold text-[#F5F5F7]">{drill.title}</div>
@@ -550,17 +550,17 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
             }
           />
 
-          <div className="rounded-xl border border-[#FAF3D3]/30 bg-[#FAF3D3]/10 p-3.5">
+          <div className="rounded-xl border border-[#3B82F6] bg-[#1E293B] p-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <div className="font-mono text-[10px] uppercase text-[#F5C563]">
+                <div className="font-mono text-[10px] uppercase text-[#60A5FA]">
                   STEP {currentMassageStepIndex + 1} OF {FACE_MASSAGE_STEPS.length}
                 </div>
-                <div className="text-sm font-semibold text-[#FAF3D3]">
+                <div className="text-sm font-semibold text-[#F4F4F5]">
                   {currentMassageStep.title}
                 </div>
               </div>
-              <div className="font-mono text-2xl font-bold text-[#FAF3D3]">
+              <div className="font-mono text-2xl font-bold text-[#F4F4F5]">
                 {String(Math.floor(massageSec / 60)).padStart(2, '0')}:
                 {String(massageSec % 60).padStart(2, '0')}
               </div>
@@ -571,7 +571,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMassageRunning((r) => !r)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FAF3D3] px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4F4F5] px-3.5 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#2563EB]"
               >
                 {massageRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {massageRunning ? 'Pause' : 'Start 5m Guided'}
@@ -582,7 +582,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   setMassageRunning(false);
                   setMassageSec(300);
                 }}
-                className="rounded-xl border border-[#232329] bg-[#131316] p-2 text-[#8E8E98] hover:text-[#F5F5F7]"
+                className="rounded-xl border border-[#242429] bg-[#141417] p-2 text-[#8E8E98] hover:text-[#F5F5F7]"
                 aria-label="Reset face massage timer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -595,9 +595,9 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                     faceMassageDone: !prev.faceMassageDone,
                   }))
                 }
-                className="ml-auto inline-flex items-center gap-1 rounded-xl border border-[#232329] bg-[#131316] px-3 py-2 text-xs font-medium text-[#FAF3D3]"
+                className="ml-auto inline-flex items-center gap-1 rounded-xl border border-[#242429] bg-[#141417] px-3 py-2 text-xs font-medium text-[#F4F4F5]"
               >
-                <Check className="h-3.5 w-3.5 text-[#F5C563]" />
+                <Check className="h-3.5 w-3.5 text-[#60A5FA]" />
                 {log.faceMassageDone ? 'Completed' : 'Mark Done'}
               </button>
             </div>
@@ -609,8 +609,8 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                 key={st.id}
                 className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
                   massageRunning && idx === currentMassageStepIndex
-                    ? 'border-[#FAF3D3] bg-[#FAF3D3] text-[#0B0B0C] font-semibold'
-                    : 'border-[#232329] bg-[#0B0B0C] text-[#A1A1AA]'
+                    ? 'border-[#FAF3D3] bg-[#F4F4F5] text-[#0B0B0C] font-semibold'
+                    : 'border-[#242429] bg-[#0B0B0D] text-[#A1A1AA]'
                 }`}
               >
                 <span>
@@ -645,8 +645,8 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   key={habit.id}
                   className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors ${
                     done
-                      ? 'border-[#F5C563]/30 bg-[#F5C563]/5'
-                      : 'border-[#232329] bg-[#0B0B0C] hover:border-[#F5C563]/30'
+                      ? 'border-[#3B82F6] bg-[#1E293B]'
+                      : 'border-[#242429] bg-[#0B0B0D] hover:border-[#3B82F6]'
                   }`}
                 >
                   <input
@@ -658,7 +658,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                         gutHabitsDone: toggleArr(prev.gutHabitsDone, habit.id),
                       }))
                     }
-                    className="mt-0.5 h-4 w-4 accent-[#F5C563]"
+                    className="mt-0.5 h-4 w-4 accent-[#3B82F6]"
                   />
                   <div>
                     <div className={`text-xs font-medium ${done ? 'text-[#8E8E98] line-through' : 'text-[#F5F5F7]'}`}>
@@ -672,7 +672,7 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
           </div>
 
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-4 space-y-3">
+            <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-4 space-y-3">
               <div>
                 <div className="mb-1.5 font-mono text-[11px] text-[#8E8E98]">STOMACH STATUS</div>
                 <div className="flex flex-wrap gap-1.5">
@@ -685,8 +685,8 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                       }
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                         log.stomachStatus === opt
-                          ? 'border-[#FAF3D3] bg-[#FAF3D3] text-[#0B0B0C]'
-                          : 'border-[#232329] bg-[#131316] text-[#A1A1AA]'
+                          ? 'border-[#FAF3D3] bg-[#F4F4F5] text-[#0B0B0C]'
+                          : 'border-[#242429] bg-[#141417] text-[#A1A1AA]'
                       }`}
                     >
                       {opt}
@@ -707,8 +707,8 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                       }
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                         log.skinStatus === opt
-                          ? 'border-[#F5C563] bg-[#F5C563]/20 text-[#FAF3D3]'
-                          : 'border-[#232329] bg-[#131316] text-[#A1A1AA]'
+                          ? 'border-[#3B82F6] bg-[#2B2B36] text-[#F4F4F5]'
+                          : 'border-[#242429] bg-[#141417] text-[#A1A1AA]'
                       }`}
                     >
                       {opt}
@@ -724,18 +724,18 @@ export const SkincarePostureView: React.FC<SkincarePostureViewProps> = ({
                   onUpdateWellnessLog(todayKey, (prev) => ({ ...prev, triggerNote: e.target.value }))
                 }
                 placeholder="Optional 1-line trigger note (e.g. spicy dinner / slept late)"
-                className="w-full rounded-lg border border-[#232329] bg-[#131316] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                className="w-full rounded-lg border border-[#242429] bg-[#141417] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#3B82F6] focus:outline-none"
               />
             </div>
 
             {recentPatternLogs.length > 0 && (
-              <div className="rounded-xl border border-[#232329] bg-[#0B0B0C] p-3 space-y-1.5">
+              <div className="rounded-xl border border-[#242429] bg-[#0B0B0D] p-3 space-y-1.5">
                 <div className="font-mono text-[10px] uppercase text-[#8E8E98]">
                   Recent Gut & Skin Patterns
                 </div>
                 {recentPatternLogs.map(([date, entry]) => (
-                  <div key={date} className="text-[11px] text-[#A1A1AA] border-t border-[#232329] pt-1.5">
-                    <span className="font-mono text-[#F5C563] mr-2">{date}</span>
+                  <div key={date} className="text-[11px] text-[#A1A1AA] border-t border-[#242429] pt-1.5">
+                    <span className="font-mono text-[#60A5FA] mr-2">{date}</span>
                     <span>Gut: {entry.stomachStatus ?? '—'}</span>
                     <span className="mx-1.5">•</span>
                     <span>Skin: {entry.skinStatus ?? '—'}</span>

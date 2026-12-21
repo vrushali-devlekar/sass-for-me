@@ -32,13 +32,22 @@ export interface DeliveryResult {
   detail: string;
 }
 
+export interface DiscordEmbedField {
+  name: string;
+  value: string;
+  inline?: boolean;
+}
+
+export interface NotificationPayload {
+  title: string;
+  body: string;
+  category: 'reminder' | 'completion' | 'test';
+  fields?: DiscordEmbedField[];
+}
+
 export async function sendDiscordNotification(
   webhookUrl: string,
-  payload: {
-    title: string;
-    body: string;
-    category: 'reminder' | 'completion' | 'test';
-  }
+  payload: NotificationPayload
 ): Promise<DeliveryResult> {
   const url = webhookUrl.trim();
   if (!url) {
@@ -63,6 +72,7 @@ export async function sendDiscordNotification(
         description: `\`${payload.body}\``,
         color: 0xa3e635, // #A3E635 cyber-lime strip
         fields: [
+          ...(payload.fields ?? []),
           {
             name: 'Type',
             value: `\`${payload.category.toUpperCase()}\``,
@@ -180,11 +190,7 @@ export async function sendNtfyNotification(
 
 export async function dispatchNotification(
   settings: NotificationSettings,
-  payload: {
-    title: string;
-    body: string;
-    category: 'reminder' | 'completion' | 'test';
-  }
+  payload: NotificationPayload
 ): Promise<{
   feedItem: NotificationFeedItem;
   debugEntries: NotificationDebugEntry[];

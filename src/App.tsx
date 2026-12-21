@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Bell, X } from 'lucide-react';
+import { CheckInView } from './components/checkin/CheckInView';
 import { CodingTrackerView } from './components/coding/CodingTrackerView';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { HealthView } from './components/health/HealthView';
@@ -14,13 +15,25 @@ import {
   SKINCARE_POST_WORKOUT_STEPS,
 } from './data/skincare';
 import { WORKOUT_SPLIT } from './data/workout';
-import { dispatchNotification } from './services/notifications';
+import { dispatchNotification, type NotificationPayload } from './services/notifications';
+import {
+  createEmptyDailyCheckIn,
+  formatClock12,
+  formatHM,
+  getCompletedStudyMs,
+  loadDailyCheckIns,
+  saveDailyCheckIns,
+  type CheckInTimelineEvent,
+} from './storage/checkins';
 import { createEmptyDayProgress, loadState, saveState } from './storage/repository';
+import { updateCodingItemTimestamps } from './utils/codingMetrics';
 import type {
+  DailyCheckInLog,
   DayProgress,
   DevPulseState,
   JobApplication,
   JobStatus,
+  MealKind,
   NavTab,
   NotificationSettings,
   NutritionDailyLog,
@@ -40,6 +53,9 @@ interface ToastState {
 
 export function App() {
   const [state, setState] = useState<DevPulseState>(() => loadState());
+  const [checkIns, setCheckIns] = useState<Record<string, DailyCheckInLog>>(() =>
+    loadDailyCheckIns()
+  );
   const [activeTab, setActiveTab] = useState<NavTab>('today');
   const [healthSubTab, setHealthSubTab] = useState<HealthSubTab>('workout');
   const [paletteOpen, setPaletteOpen] = useState<boolean>(false);
@@ -48,6 +64,10 @@ export function App() {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  useEffect(() => {
+    saveDailyCheckIns(checkIns);
+  }, [checkIns]);
 
   const showToast = (title: string, body: string, onUndo?: () => void) => {
     const id = Date.now();
@@ -58,11 +78,7 @@ export function App() {
   };
 
   const pushNotification = async (
-    payload: {
-      title: string;
-      body: string;
-      category: 'reminder' | 'completion' | 'test';
-    },
+    payload: NotificationPayload,
     onUndo?: () => void
   ) => {
     showToast(payload.title, payload.body, onUndo);
@@ -172,6 +188,33 @@ export function App() {
           : []),
       ];
 
+      // Long break warning (> 20 minutes)
+      const todayCheckIn = checkIns[todayKey];
+      const activeStudy = todayCheckIn?.activeStudy;
+      if (activeStudy?.status === 'ON_BREAK' && !activeStudy.longBreakWarned) {
+        const openBreak = activeStudy.breaks[activeStudy.breaks.length - 1];
+        if (openBreak && openBreak.endMs === undefined && Date.now() - openBreak.startMs >= 20 * 60 * 1000) {
+          setCheckIns((prev) => {
+            const curr = prev[todayKey];
+            if (!curr?.activeStudy) return prev;
+            return {
+              ...prev,
+              [todayKey]: {
+                ...curr,
+                activeStudy: { ...curr.activeStudy, longBreakWarned: true },
+              },
+            };
+          });
+          if (state.notificationSettings.checkInAlerts?.longBreakWarning ?? true) {
+            await pushNotification({
+              title: 'Long Break Warning (20m+)',
+              body: `Your study break on "${activeStudy.tag}" has passed 20 minutes. Ready to resume?`,
+              category: 'reminder',
+            });
+          }
+        }
+      }
+
       for (const item of candidates) {
         const triggerKey = `${todayKey}:${item.key}`;
         if (item.time === nowHHMM && !state.lastTriggeredReminders[triggerKey]) {
@@ -203,6 +246,7 @@ export function App() {
     state.codingProgress,
     state.talkingCompletedDates,
     state.commits,
+    checkIns,
   ]);
 
   // Water actions with Undo
@@ -311,13 +355,23 @@ export function App() {
     const prevDay = state.codingProgress[day] ?? createEmptyDayProgress();
     const nextDay = updater(prevDay);
 
-    setState((prev) => ({
-      ...prev,
-      codingProgress: {
-        ...prev.codingProgress,
-        [day]: nextDay,
-      },
-    }));
+    setState((prev) => {
+      const prevCurrentDay = prev.codingProgress[day] ?? createEmptyDayProgress();
+      const updatedDay = updater(prevCurrentDay);
+      return {
+        ...prev,
+        codingProgress: {
+          ...prev.codingProgress,
+          [day]: updatedDay,
+        },
+        codingItemTimestamps: updateCodingItemTimestamps(
+          prev.codingItemTimestamps,
+          day,
+          prevCurrentDay,
+          updatedDay
+        ),
+      };
+    });
 
     if (!prevDay.completed && nextDay.completed) {
       pushNotification({
@@ -569,6 +623,310 @@ export function App() {
     showToast('Pillowcase Updated', 'Fresh pillowcase timer reset to 0 days.');
   };
 
+  // Check-In (/log) actions
+  const checkInAlerts = state.notificationSettings.checkInAlerts ?? {
+    studyCheckInOut: true,
+    longBreakWarning: true,
+    mealCheckOut: true,
+  };
+
+  const handleStartStudy = (tag: string) => {
+    const todayKey = getTodayKey();
+    const nowMs = Date.now();
+    setCheckIns((prev) => {
+      const curr = prev[todayKey] ?? createEmptyDailyCheckIn(todayKey);
+      if (curr.activeStudy) return prev;
+      return {
+        ...prev,
+        [todayKey]: {
+          ...curr,
+          activeStudy: {
+            id: `study-${nowMs}`,
+            status: 'STUDYING',
+            tag,
+            startMs: nowMs,
+            breaks: [],
+          },
+        },
+      };
+    });
+    if (checkInAlerts.studyCheckInOut) {
+      pushNotification({
+        title: 'Study Check-In Started',
+        body: `${tag} started at ${formatClock12(nowMs)}.`,
+        category: 'reminder',
+      });
+    } else {
+      showToast('Study Check-In Started', `${tag} · ${formatClock12(nowMs)}`);
+    }
+  };
+
+  const handleStartBreak = () => {
+    const todayKey = getTodayKey();
+    const nowMs = Date.now();
+    setCheckIns((prev) => {
+      const curr = prev[todayKey];
+      if (!curr?.activeStudy || curr.activeStudy.status !== 'STUDYING') return prev;
+      return {
+        ...prev,
+        [todayKey]: {
+          ...curr,
+          activeStudy: {
+            ...curr.activeStudy,
+            status: 'ON_BREAK',
+            longBreakWarned: false,
+            breaks: [...curr.activeStudy.breaks, { id: `brk-${nowMs}`, startMs: nowMs }],
+          },
+        },
+      };
+    });
+    showToast('Break Started', `Timer paused at ${formatClock12(nowMs)}`);
+  };
+
+  const handleResumeStudy = () => {
+    const todayKey = getTodayKey();
+    const nowMs = Date.now();
+    setCheckIns((prev) => {
+      const curr = prev[todayKey];
+      if (!curr?.activeStudy || curr.activeStudy.status !== 'ON_BREAK') return prev;
+      const updatedBreaks = curr.activeStudy.breaks.map((b, idx) =>
+        idx === curr.activeStudy!.breaks.length - 1 && b.endMs === undefined
+          ? { ...b, endMs: nowMs }
+          : b
+      );
+      return {
+        ...prev,
+        [todayKey]: {
+          ...curr,
+          activeStudy: {
+            ...curr.activeStudy,
+            status: 'STUDYING',
+            longBreakWarned: false,
+            breaks: updatedBreaks,
+          },
+        },
+      };
+    });
+    showToast('Break Ended — Study Resumed', `Resumed at ${formatClock12(nowMs)}`);
+  };
+
+  const handleEndStudy = () => {
+    const todayKey = getTodayKey();
+    const nowMs = Date.now();
+    const curr = checkIns[todayKey];
+    if (!curr?.activeStudy) return;
+
+    const closedBreaks = curr.activeStudy.breaks.map((b) =>
+      b.endMs === undefined ? { ...b, endMs: nowMs } : b
+    );
+    const completed = {
+      id: curr.activeStudy.id,
+      tag: curr.activeStudy.tag,
+      startMs: curr.activeStudy.startMs,
+      endMs: nowMs,
+      breaks: closedBreaks,
+    };
+    const activeDur = getCompletedStudyMs(completed);
+
+    setCheckIns((prev) => {
+      const latest = prev[todayKey] ?? createEmptyDailyCheckIn(todayKey);
+      return {
+        ...prev,
+        [todayKey]: {
+          ...latest,
+          activeStudy: null,
+          completedStudies: [...latest.completedStudies, completed],
+        },
+      };
+    });
+
+    if (checkInAlerts.studyCheckInOut) {
+      pushNotification({
+        title: 'Study Check-Out Logged',
+        body: `${completed.tag}: ${formatHM(activeDur)} active study (${formatClock12(completed.startMs)} – ${formatClock12(nowMs)}).`,
+        category: 'completion',
+      });
+    } else {
+      showToast('Study Check-Out Logged', `${completed.tag} · ${formatHM(activeDur)}`);
+    }
+  };
+
+  const handleStartMeal = (meal: MealKind) => {
+    const todayKey = getTodayKey();
+    const nowMs = Date.now();
+    setCheckIns((prev) => {
+      const curr = prev[todayKey] ?? createEmptyDailyCheckIn(todayKey);
+      return {
+        ...prev,
+        [todayKey]: {
+          ...curr,
+          [meal]: {
+            ...curr[meal],
+            status: 'eating',
+            startMs: nowMs,
+            endMs: undefined,
+          },
+        },
+      };
+    });
+    showToast(`${meal === 'lunch' ? 'Lunch' : 'Dinner'} Check-In`, `Started at ${formatClock12(nowMs)}`);
+  };
+
+  const handleFinishMeal = (meal: MealKind) => {
+    const todayKey = getTodayKey();
+    const nowMs = Date.now();
+    const curr = checkIns[todayKey];
+    const mealState = curr?.[meal];
+    if (!mealState || mealState.status !== 'eating' || mealState.startMs === undefined) return;
+
+    const durMs = Math.max(0, nowMs - mealState.startMs);
+    const mealId = meal === 'lunch' ? 'meal-4' : 'meal-6';
+    const mealLabel = meal === 'lunch' ? 'Lunch' : 'Dinner';
+
+    setCheckIns((prev) => {
+      const latest = prev[todayKey] ?? createEmptyDailyCheckIn(todayKey);
+      return {
+        ...prev,
+        [todayKey]: {
+          ...latest,
+          [meal]: {
+            ...latest[meal],
+            status: 'done',
+            endMs: nowMs,
+          },
+        },
+      };
+    });
+
+    handleUpdateNutritionLog(todayKey, (prev) => ({
+      ...prev,
+      mealsDone: prev.mealsDone.includes(mealId) ? prev.mealsDone : [...prev.mealsDone, mealId],
+    }));
+
+    if (checkInAlerts.mealCheckOut) {
+      pushNotification({
+        title: `${mealLabel} Check-Out Logged`,
+        body: `Finished ${mealLabel} in ${formatHM(durMs)}. Marked complete in Health → Nutrition.`,
+        category: 'completion',
+      });
+    } else {
+      showToast(`${mealLabel} Completed`, `${formatHM(durMs)} · Synced to Nutrition`);
+    }
+  };
+
+  const handleUpdateMealNote = (meal: MealKind, dateKey: string, note: string) => {
+    setCheckIns((prev) => {
+      const curr = prev[dateKey] ?? createEmptyDailyCheckIn(dateKey);
+      return {
+        ...prev,
+        [dateKey]: {
+          ...curr,
+          [meal]: { ...curr[meal], note },
+        },
+      };
+    });
+  };
+
+  const handleEditTimelineEvent = (
+    dateKey: string,
+    event: CheckInTimelineEvent,
+    newStartMs: number,
+    newEndMs: number
+  ) => {
+    setCheckIns((prev) => {
+      const curr = prev[dateKey];
+      if (!curr) return prev;
+
+      if (event.kind === 'study' && event.sessionId) {
+        return {
+          ...prev,
+          [dateKey]: {
+            ...curr,
+            completedStudies: curr.completedStudies.map((s) =>
+              s.id === event.sessionId ? { ...s, startMs: newStartMs, endMs: newEndMs } : s
+            ),
+          },
+        };
+      }
+      if (event.kind === 'break' && event.sessionId && event.breakId) {
+        const updateBreaks = (breaks: { id: string; startMs: number; endMs?: number }[]) =>
+          breaks.map((b) =>
+            b.id === event.breakId ? { ...b, startMs: newStartMs, endMs: newEndMs } : b
+          );
+        return {
+          ...prev,
+          [dateKey]: {
+            ...curr,
+            completedStudies: curr.completedStudies.map((s) =>
+              s.id === event.sessionId ? { ...s, breaks: updateBreaks(s.breaks) } : s
+            ),
+            activeStudy:
+              curr.activeStudy?.id === event.sessionId
+                ? { ...curr.activeStudy, breaks: updateBreaks(curr.activeStudy.breaks) }
+                : curr.activeStudy,
+          },
+        };
+      }
+      if (event.kind === 'lunch' || event.kind === 'dinner') {
+        return {
+          ...prev,
+          [dateKey]: {
+            ...curr,
+            [event.kind]: { ...curr[event.kind], startMs: newStartMs, endMs: newEndMs },
+          },
+        };
+      }
+      return prev;
+    });
+  };
+
+  const handleDeleteTimelineEvent = (dateKey: string, event: CheckInTimelineEvent) => {
+    setCheckIns((prev) => {
+      const curr = prev[dateKey];
+      if (!curr) return prev;
+
+      if (event.kind === 'study' && event.sessionId) {
+        return {
+          ...prev,
+          [dateKey]: {
+            ...curr,
+            completedStudies: curr.completedStudies.filter((s) => s.id !== event.sessionId),
+          },
+        };
+      }
+      if (event.kind === 'break' && event.sessionId && event.breakId) {
+        return {
+          ...prev,
+          [dateKey]: {
+            ...curr,
+            completedStudies: curr.completedStudies.map((s) =>
+              s.id === event.sessionId
+                ? { ...s, breaks: s.breaks.filter((b) => b.id !== event.breakId) }
+                : s
+            ),
+            activeStudy:
+              curr.activeStudy?.id === event.sessionId
+                ? {
+                    ...curr.activeStudy,
+                    breaks: curr.activeStudy.breaks.filter((b) => b.id !== event.breakId),
+                  }
+                : curr.activeStudy,
+          },
+        };
+      }
+      if (event.kind === 'lunch' || event.kind === 'dinner') {
+        return {
+          ...prev,
+          [dateKey]: {
+            ...curr,
+            [event.kind]: { status: 'pending', note: '' },
+          },
+        };
+      }
+      return prev;
+    });
+  };
+
   // Settings actions
   const handleUpdateNotificationSettings = (
     updater: (prev: NotificationSettings) => NotificationSettings
@@ -591,11 +949,28 @@ export function App() {
       {activeTab === 'today' && (
         <DashboardView
           state={state}
+          todayCheckIn={checkIns[getTodayKey()]}
           onNavigate={handleNavigate}
           onAddWater={handleAddWater}
           onLogCommit={handleLogCommit}
           onToggleSkincareBlock={handleToggleSkincareBlock}
           onSetStomachStatus={handleSetStomachStatus}
+        />
+      )}
+
+      {activeTab === 'log' && (
+        <CheckInView
+          activeCodingDay={state.activeCodingDay}
+          checkIns={checkIns}
+          onStartStudy={handleStartStudy}
+          onStartBreak={handleStartBreak}
+          onResumeStudy={handleResumeStudy}
+          onEndStudy={handleEndStudy}
+          onStartMeal={handleStartMeal}
+          onFinishMeal={handleFinishMeal}
+          onUpdateMealNote={handleUpdateMealNote}
+          onEditTimelineEvent={handleEditTimelineEvent}
+          onDeleteTimelineEvent={handleDeleteTimelineEvent}
         />
       )}
 
@@ -608,6 +983,7 @@ export function App() {
           onUpdateJobStatus={handleUpdateJobStatus}
           onDeleteJob={handleDeleteJob}
           onLogCommit={handleLogCommit}
+          onSendWeeklySummary={(payload) => pushNotification(payload)}
         />
       )}
 
@@ -677,17 +1053,17 @@ export function App() {
         }}
       />
 
-      {/* In-App Toast with Cyber-Lime Accent & Undo */}
+      {/* In-App Toast with Solid Blue Accent & Undo */}
       {toast && (
-        <div className="fixed right-4 bottom-32 lg:bottom-20 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#F5C563]/40 bg-[#131316] p-3.5 shadow-2xl transition-all duration-150">
+        <div className="fixed right-4 bottom-32 lg:bottom-20 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-[#3B82F6] bg-[#141417] p-3.5 shadow-2xl transition-all duration-150">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 shrink-0 text-[#F5C563]" />
-              <span className="text-xs font-semibold text-[#F5F5F7]">{toast.title}</span>
+              <Bell className="h-4 w-4 shrink-0 text-[#60A5FA]" />
+              <span className="text-xs font-semibold text-[#F4F4F5]">{toast.title}</span>
             </div>
             <button
               onClick={() => setToast(null)}
-              className="text-[#8E8E98] hover:text-[#F5F5F7]"
+              className="rounded p-0.5 bg-[#1E1E24] text-[#A1A1AA] hover:bg-[#27272F] hover:text-[#F4F4F5]"
               aria-label="Dismiss toast"
             >
               <X className="h-3.5 w-3.5" />
@@ -702,7 +1078,7 @@ export function App() {
                   toast.onUndo?.();
                   setToast(null);
                 }}
-                className="shrink-0 rounded border border-[#F5C563]/40 bg-[#F5C563]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FAF3D3] hover:bg-[#F5C563]/20"
+                className="shrink-0 rounded border border-[#3B82F6] bg-[#3B82F6] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FFFFFF] hover:bg-[#2563EB]"
               >
                 Undo
               </button>

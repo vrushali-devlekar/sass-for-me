@@ -37,6 +37,7 @@ export function createInitialState(): DevPulseState {
   return {
     activeCodingDay: 6,
     codingProgress: createDefaultCodingProgress(),
+    codingItemTimestamps: {},
     jobs: INITIAL_JOBS,
     workoutWeek: 1,
     workoutLogs: {},
@@ -65,6 +66,11 @@ export function createInitialState(): DevPulseState {
       ntfyEnabled: false,
       ntfyServerUrl: 'https://ntfy.sh',
       ntfyTopic: '',
+      checkInAlerts: {
+        studyCheckInOut: true,
+        longBreakWarning: true,
+        mealCheckOut: true,
+      },
       reminders: {
         morningStart: '09:00',
         skincareAM: '09:10',
@@ -104,6 +110,7 @@ export function loadState(): DevPulseState {
       return {
         ...base,
         ...parsed,
+        codingItemTimestamps: parsed.codingItemTimestamps ?? {},
         wellnessLogs: parsed.wellnessLogs ?? {},
         nightActivesSchedule: parsed.nightActivesSchedule ?? base.nightActivesSchedule,
         lastPillowcaseChangedDate:
@@ -119,6 +126,10 @@ export function loadState(): DevPulseState {
           discordWebhookUrl:
             parsed.notificationSettings?.discordWebhookUrl?.trim() ||
             DEFAULT_DISCORD_WEBHOOK_URL,
+          checkInAlerts: {
+            ...base.notificationSettings.checkInAlerts!,
+            ...(parsed.notificationSettings?.checkInAlerts ?? {}),
+          },
           reminders: {
             ...base.notificationSettings.reminders,
             ...(parsed.notificationSettings?.reminders ?? {}),
@@ -159,6 +170,10 @@ export function loadState(): DevPulseState {
           discordWebhookUrl:
             parsed.notificationSettings?.discordWebhookUrl?.trim() ||
             DEFAULT_DISCORD_WEBHOOK_URL,
+          checkInAlerts: {
+            ...base.notificationSettings.checkInAlerts!,
+            ...(parsed.notificationSettings?.checkInAlerts ?? {}),
+          },
           reminders: {
             ...base.notificationSettings.reminders,
             ...(parsed.notificationSettings?.reminders ?? {}),

@@ -2,20 +2,21 @@
 
 @layer base {
   :root {
-    --bg-obsidian: #0B0B0C;
-    --bg-card: #131316;
-    --bg-elevated: #1A1A1F;
-    --border-hairline: #232329;
-    --accent-cream: #FAF3D3;
-    --accent-gold: #F5C563;
-    --text-primary: #F5F5F7;
-    --text-muted: #8E8E98;
+    --bg-obsidian: #0B0B0D;
+    --bg-rail: #101013;
+    --bg-card: #141417;
+    --bg-elevated: #1E1E24;
+    --border-hairline: #242429;
+    --accent-blue: #3B82F6;
+    --accent-ice: #60A5FA;
+    --text-primary: #F4F4F5;
+    --text-muted: #A1A1AA;
   }
 
   html,
   body {
-    background-color: #0B0B0C;
-    color: #F5F5F7;
+    background-color: #0B0B0D;
+    color: #F4F4F5;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
   }

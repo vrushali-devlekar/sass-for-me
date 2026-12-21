@@ -152,27 +152,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-20 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-20"
           onClick={onClose}
         >
           <div
-            className="w-full max-w-lg rounded-xl border border-[#232329] bg-[#131316] p-4 shadow-2xl"
+            className="w-full max-w-lg rounded-2xl border border-[#242429] bg-[#141417] p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2 border-b border-[#232329] pb-3">
-              <Search className="h-4 w-4 text-[#F5C563]" />
+            <div className="flex items-center gap-2 border-b border-[#242429] pb-3">
+              <Search className="h-4 w-4 text-[#60A5FA]" />
               <input
                 type="text"
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to module or run quick action..."
-                className="flex-1 bg-transparent text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:outline-none"
+                className="flex-1 rounded bg-[#141417] text-xs text-[#F4F4F5] placeholder-[#71717A] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={onClose}
-                className="text-[#8E8E98] hover:text-[#F5F5F7]"
+                className="rounded-lg border border-[#2A2A32] bg-[#1E1E24] p-1 text-[#A1A1AA] hover:bg-[#27272F] hover:text-[#F4F4F5]"
                 aria-label="Close palette"
               >
                 <X className="h-4 w-4" />
@@ -187,22 +187,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     key={item.id}
                     type="button"
                     onClick={item.run}
-                    className="flex min-h-[42px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-[#F5F5F7] hover:bg-[#1A1A1F] transition-colors"
+                    className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-[#242429] bg-[#1E1E24] px-3 py-2 text-left text-xs text-[#F4F4F5] hover:bg-[#27272F] transition-colors"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-[#F5C563]" />
+                      <Icon className="h-4 w-4 text-[#60A5FA]" />
                       {item.label}
                     </span>
-                    <span className="font-mono text-[10px] text-[#8E8E98]">{item.group}</span>
+                    <span className="font-mono text-[10px] text-[#A1A1AA]">{item.group}</span>
                   </button>
                 );
               })}
             </div>
 
             {/* Quick Commit inside Palette */}
-            <form onSubmit={handleCommitSubmit} className="mt-3 border-t border-[#232329] pt-3">
-              <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] text-[#8E8E98]">
-                <GitCommitHorizontal className="h-3 w-3 text-[#F5C563]" />
+            <form onSubmit={handleCommitSubmit} className="mt-3 border-t border-[#242429] pt-3">
+              <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] text-[#A1A1AA]">
+                <GitCommitHorizontal className="h-3 w-3 text-[#60A5FA]" />
                 QUICK COMMIT (feat:, fix:, chore:)
               </div>
               <div className="flex gap-2">
@@ -211,11 +211,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   value={quickCommit}
                   onChange={(e) => setQuickCommit(e.target.value)}
                   placeholder="feat: add posture reset timer"
-                  className="flex-1 rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+                  className="flex-1 rounded-lg border border-[#2A2A32] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F4F4F5] placeholder-[#71717A] focus:border-[#3B82F6] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#F5C563] px-3 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+                  className="rounded-lg bg-[#3B82F6] px-3 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#2563EB]"
                 >
                   Log
                 </button>

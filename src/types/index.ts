@@ -1,4 +1,4 @@
-export type NavTab = 'today' | 'code' | 'health' | 'speak' | 'settings';
+export type NavTab = 'today' | 'log' | 'code' | 'health' | 'speak' | 'settings';
 
 export interface ScheduleBlock {
   id: string;
@@ -169,6 +169,11 @@ export interface NotificationSettings {
   ntfyEnabled: boolean;
   ntfyServerUrl: string;
   ntfyTopic: string;
+  checkInAlerts?: {
+    studyCheckInOut: boolean;
+    longBreakWarning: boolean;
+    mealCheckOut: boolean;
+  };
   reminders: {
     morningStart: string; // "09:00"
     skincareAM: string; // "09:10"
@@ -205,6 +210,7 @@ export interface NotificationDebugEntry {
 export interface DevPulseState {
   activeCodingDay: number; // 6..21 default sprint (1..21 supported)
   codingProgress: Record<number, DayProgress>;
+  codingItemTimestamps?: Record<string, string>; // key: item id -> ISO timestamp when checked
   jobs: JobApplication[];
   workoutWeek: number; // 1..12
   workoutLogs: Record<string, WorkoutDailyLog>; // keyed by YYYY-MM-DD
@@ -223,4 +229,46 @@ export interface DevPulseState {
   notificationDebugLog: NotificationDebugEntry[];
   lastTriggeredReminders: Record<string, string>; // key: `${dateKey}:${reminderKey}`
   streakDays: number;
+}
+
+export type StudySessionStatus = 'IDLE' | 'STUDYING' | 'ON_BREAK' | 'ENDED';
+
+export interface StudyBreakSegment {
+  id: string;
+  startMs: number;
+  endMs?: number;
+}
+
+export interface ActiveStudySession {
+  id: string;
+  status: 'STUDYING' | 'ON_BREAK';
+  tag: string;
+  startMs: number;
+  breaks: StudyBreakSegment[];
+  longBreakWarned?: boolean;
+}
+
+export interface CompletedStudySession {
+  id: string;
+  tag: string;
+  startMs: number;
+  endMs: number;
+  breaks: StudyBreakSegment[];
+}
+
+export type MealKind = 'lunch' | 'dinner';
+
+export interface MealCheckInState {
+  status: 'pending' | 'eating' | 'done';
+  startMs?: number;
+  endMs?: number;
+  note: string;
+}
+
+export interface DailyCheckInLog {
+  dateKey: string;
+  activeStudy: ActiveStudySession | null;
+  completedStudies: CompletedStudySession[];
+  lunch: MealCheckInState;
+  dinner: MealCheckInState;
 }

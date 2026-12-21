@@ -79,7 +79,7 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({ state, onLogComm
                   const stripped = message.replace(/^(feat|fix|chore|docs|refactor)(\([^)]*\))?:\s*/, '');
                   setMessage(`${p} ${stripped}`);
                 }}
-                className="rounded border border-[#232329] bg-[#0B0B0C] px-2.5 py-1 font-mono text-xs text-[#F5C563] hover:border-[#F5C563]/50"
+                className="rounded-md border border-[#2A2A32] bg-[#1E1E24] px-2.5 py-1 font-mono text-xs text-[#60A5FA] hover:bg-[#27272F]"
               >
                 {p}
               </button>
@@ -92,21 +92,21 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({ state, onLogComm
               value={repo}
               onChange={(e) => setRepo(e.target.value)}
               placeholder="Repository name"
-              className="rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+              className="rounded-lg border border-[#2A2A32] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F4F4F5] placeholder-[#71717A] focus:border-[#3B82F6] focus:outline-none"
             />
             <input
               type="text"
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
               placeholder="Branch (e.g. main)"
-              className="rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+              className="rounded-lg border border-[#2A2A32] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F4F4F5] placeholder-[#71717A] focus:border-[#3B82F6] focus:outline-none"
             />
             <input
               type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="Commit URL (optional)"
-              className="rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none sm:col-span-2"
+              className="rounded-lg border border-[#2A2A32] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F4F4F5] placeholder-[#71717A] focus:border-[#3B82F6] focus:outline-none sm:col-span-2"
             />
           </div>
 
@@ -116,18 +116,18 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({ state, onLogComm
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="feat(auth): add refresh token rotation and rbac guard"
-              className="flex-1 rounded-lg border border-[#232329] bg-[#0B0B0C] px-3 py-2 font-mono text-xs text-[#F5F5F7] placeholder-[#8E8E98] focus:border-[#F5C563]/50 focus:outline-none"
+              className="flex-1 rounded-lg border border-[#2A2A32] bg-[#0B0B0D] px-3 py-2 font-mono text-xs text-[#F4F4F5] placeholder-[#71717A] focus:border-[#3B82F6] focus:outline-none"
               required
             />
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F5C563] px-4 py-2 text-xs font-semibold text-[#0B0B0C] hover:bg-[#FAF3D3]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#3B82F6] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#2563EB]"
             >
               <Plus className="h-3.5 w-3.5" />
               Log Commit
             </button>
           </div>
-          {error && <p className="font-mono text-xs text-red-400">{error}</p>}
+          {error && <p className="font-mono text-xs text-[#F87171]">{error}</p>}
         </form>
       </Card>
 
@@ -142,17 +142,17 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({ state, onLogComm
             const count = countByDay[key] ?? 0;
             const bg =
               count === 0
-                ? 'bg-[#1A1A1F] border-[#232329]'
+                ? 'bg-[#1E1E24] border-[#2A2A32] text-[#71717A]'
                 : count === 1
-                  ? 'bg-[#F5C563]/35 border-[#F5C563]/50'
-                  : 'bg-[#F5C563] border-[#FAF3D3]';
+                  ? 'bg-[#2563EB] border-[#3B82F6] text-[#FFFFFF]'
+                  : count === 2
+                    ? 'bg-[#60A5FA] border-[#93C5FD] text-[#0B0B0D] font-semibold'
+                    : 'bg-[#F4F4F5] border-[#FFFFFF] text-[#0B0B0D] font-bold';
             return (
               <div
                 key={key}
                 title={`${key}: ${count} commit(s)`}
-                className={`h-7 rounded border ${bg} flex items-center justify-center font-mono text-[10px] ${
-                  count >= 2 ? 'text-[#0B0B0C] font-bold' : 'text-[#8E8E98]'
-                }`}
+                className={`h-7 rounded border ${bg} flex items-center justify-center font-mono text-[10px]`}
               >
                 {key.slice(8)}
               </div>
